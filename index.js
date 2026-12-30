@@ -506,11 +506,11 @@ setInterval(async () => {
         if (!url) return;
 
         await axios.get(url);
-        console.log('🔁 Auto-ping Render OK');
+        console.log('🔁 Auto-ping OK');
     } catch (err) {
         console.log('⚠️ Auto-ping échoué');
     }
-}, 5 * 60 * 1000); // toutes les 5 minutes
+}, 5 * 60 * 1000); // toutes les 5 minutes (utile surtout sur hébergement gratuit)
 
 setInterval(() => {
     if (global.gc) {
