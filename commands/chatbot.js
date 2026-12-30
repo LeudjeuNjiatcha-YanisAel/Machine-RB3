@@ -79,24 +79,15 @@ function getBotMemory(number){
     return botMemory.get(number);
 }
 
-function getBotMemory(number){
-
-    if(!botMemory.has(number)){
-        botMemory.set(number,{
-            messages:new Map(),
-            userInfo:new Map()
-        });
-    }
-
-    return botMemory.get(number);
-}
-
 function loadUserGroupData(number){
     const file = getUserGroupFile(number);
     try{
+        if (!fs.existsSync(file)) {
+            return { chatbot: {} };
+        }
         const data = JSON.parse(fs.readFileSync(file));
-    if(!data.chatbot)
-        data.chatbot = {};
+        if (!data || typeof data !== 'object') return { chatbot: {} };
+        if (!data.chatbot || typeof data.chatbot !== 'object') data.chatbot = {};
         return data;
     }catch{
         return {chatbot:{}};
@@ -335,14 +326,20 @@ async function handleChatbotCommand(number,sock, chatId, message, match) {
 
     const action = match.toLowerCase().trim();
 
-    if (action === "on")
+    if (action === "on") {
         data.chatbot[chatId] = true;
-
-    if (action === "off")
+    } else if (action === "off") {
         delete data.chatbot[chatId];
+    } else {
+        return sock.sendMessage(chatId,{
+            text:`❌ Option invalide. Utilise: *chatbot on* ou *chatbot off*`
+        },{quoted:message});
+    }
 
+    const dir = path.join(__dirname, '../data');
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
     const file = getUserGroupFile(number);
-    fs.writeFileSync(file, JSON.stringify(data,null,2));
+    fs.writeFileSync(file, JSON.stringify(data, null, 2));
 
     return sock.sendMessage(chatId,{
         text:`✅ Chatbot ${action === "on" ? "activé" : "désactivé"}`
