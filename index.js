@@ -10,7 +10,7 @@ const trackActivity = require('./commands/trackActivity');
 const { handleMessages, handleGroupParticipantUpdate, handleStatus } = require('./main');
 const PhoneNumber = require('awesome-phonenumber')
 const { imageToWebp, videoToWebp, writeExifImg, writeExifVid } = require('./lib/exif')
-const { smsg, isUrl, generateMessageTag, getBuffer, getSizeMedia,fetchJson,await,sleep, reSize } = require('./lib/myfunc')
+const { smsg, isUrl, generateMessageTag, getBuffer, getSizeMedia, fetchJson, sleep, reSize } = require('./lib/myfunc')
 const {
     default: makeWASocket,
     useMultiFileAuthState,
@@ -163,14 +163,19 @@ try{
         if(connection === "close"){
             const reason = new Boom(lastDisconnect?.error)?.output?.statusCode
             console.log("connexion fermée :",reason)
-            if(reason === DisconnectReason.loggedOut){
+            const manual = global.manualDisconnects && global.manualDisconnects[number]
+            if (manual) {
+                delete global.manualDisconnects[number]
+            }
+            if(reason === DisconnectReason.loggedOut || manual){
                 addLog("❌ "+number+" deconnecté")
                 delete bots[number]
                 delete userPrefixes[number]
-                fs.rmSync(sessionPath,{recursive:true,force:true})
+                try { fs.rmSync(sessionPath,{recursive:true,force:true}) } catch {}
             }
             else{
                 console.log("🔄 Reconnexion",number)
+                addLog("🔄 Reconnexion de "+number+"...")
                 setTimeout(()=>{
                 try{ MachineBot.end() }catch{}
                 startMachineBot(number)
@@ -198,33 +203,69 @@ async function restoreSessionFromEnv() {
 
         console.log('🔄 Restauration SESSION_DATA...');
 
-        // 🔥 Toujours supprimer ancienne session
+        // Nettoyage du répertoire sessions temporaire (legacy)
         if (fs.existsSync(SESSION_DIR)) {
             fs.rmSync(SESSION_DIR, { recursive: true, force: true });
         }
-
         fs.mkdirSync(SESSION_DIR, { recursive: true });
 
-        // 🔥 Nettoyage base64
+        // Décodage base64 du zip
         const base64Data = process.env.SESSION_DATA.trim();
         const zipBuffer = Buffer.from(base64Data, 'base64');
-
         fs.writeFileSync(SESSION_ZIP, zipBuffer);
 
-        // 🔥 Extraction propre
-        await fs.createReadStream(SESSION_ZIP)
-            .pipe(unzipper.Extract({ path: SESSION_DIR }))
-            .promise();
+        // Extraction dans un dossier temporaire puis dispatch vers ./sessions/<number>
+        const extractDir = path.join(__dirname, './.session_restore_tmp');
+        if (fs.existsSync(extractDir)) fs.rmSync(extractDir, { recursive: true, force: true });
+        fs.mkdirSync(extractDir, { recursive: true });
 
+        await fs.createReadStream(SESSION_ZIP)
+            .pipe(unzipper.Extract({ path: extractDir }))
+            .promise();
         fs.unlinkSync(SESSION_ZIP);
 
-        const files = fs.readdirSync(SESSION_DIR);
+        // Détecter les sous-dossiers (format multi-session) ou les fichiers creds (session unique)
+        const entries = fs.readdirSync(extractDir, { withFileTypes: true });
+        const dirs = entries.filter(e => e.isDirectory()).map(e => e.name);
+        const files = entries.filter(e => e.isFile()).map(e => e.name);
+        const sessionsRoot = path.join(__dirname, './sessions');
+        if (!fs.existsSync(sessionsRoot)) fs.mkdirSync(sessionsRoot, { recursive: true });
 
-        if (files.length === 0) {
+        let restored = 0;
+        if (dirs.length > 0) {
+            // zip contient des dossiers par numéro
+            for (const d of dirs) {
+                const src = path.join(extractDir, d);
+                const dest = path.join(sessionsRoot, d);
+                if (fs.existsSync(dest)) fs.rmSync(dest, { recursive: true, force: true });
+                fs.mkdirSync(dest, { recursive: true });
+                for (const f of fs.readdirSync(src)) {
+                    fs.copyFileSync(path.join(src, f), path.join(dest, f));
+                }
+                restored++;
+            }
+        } else if (files.length > 0) {
+            // zip contient directement les fichiers de session (une seule session)
+            // on la restaure sous un nom "default" si aucun dossier session n'existe
+            const existing = fs.existsSync(sessionsRoot)
+                ? fs.readdirSync(sessionsRoot, { withFileTypes: true }).filter(e => e.isDirectory()).map(e => e.name)
+                : [];
+            const targetName = existing[0] || 'default';
+            const dest = path.join(sessionsRoot, targetName);
+            if (!fs.existsSync(dest)) fs.mkdirSync(dest, { recursive: true });
+            for (const f of files) {
+                fs.copyFileSync(path.join(extractDir, f), path.join(dest, f));
+            }
+            restored = 1;
+            console.log(`📂 Session restaurée dans ./sessions/${targetName}`);
+        }
+
+        fs.rmSync(extractDir, { recursive: true, force: true });
+
+        if (restored === 0) {
             console.log('❌ ERREUR : session vide après extraction');
         } else {
-            console.log('✅ Session restaurée avec succès');
-            console.log('📂 Fichiers restaurés :', files);
+            console.log(`✅ Session restaurée avec succès (${restored} session(s))`);
         }
 
     } catch (err) {
@@ -391,7 +432,10 @@ app.post("/disconnect", async (req,res)=>{
 
     try{
 
-        await bots[number].logout()
+        global.manualDisconnects = global.manualDisconnects || {}
+        global.manualDisconnects[number] = true
+
+        try { await bots[number].logout() } catch (e) { console.log('logout err', e?.message || e) }
 
         delete bots[number]
         delete userPrefixes[number]
