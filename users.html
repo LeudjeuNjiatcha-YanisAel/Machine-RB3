@@ -1,432 +1,174 @@
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#04040b">
 
-<title>MACHINE VB3 | Users</title>
+<title>MACHINE VB3 | Utilisateurs</title>
 <meta name="description" content="Gestion des utilisateurs MACHINE VB3.">
 
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/theme.css">
 <script src="https://unpkg.com/lucide@latest"></script>
-
-<style>
-    :root{
-        --primary:#5865F2;
-        --secondary:#00d4ff;
-        --danger:#ef4444;
-        --bg:#050507;
-        --card:rgba(255,255,255,0.04);
-        --card-hover:rgba(255,255,255,0.07);
-        --border:rgba(255,255,255,0.07);
-        --border-hover:rgba(0,212,255,0.3);
-        --text:#ffffff;
-        --text-dim:#8b95a5;
-        --text-muted:#5a6372;
-        --radius:16px;
-        --radius-lg:24px;
-    }
-
-    *{
-        margin:0;
-        padding:0;
-        box-sizing:border-box;
-        font-family:'Inter',system-ui,-apple-system,sans-serif;
-    }
-
-    body{
-        background:var(--bg);
-        color:var(--text);
-        min-height:100vh;
-        display:flex;
-        justify-content:center;
-        align-items:center;
-        padding:40px 20px;
-        background-image:
-        radial-gradient(circle at 20% 15%,rgba(88,101,242,0.12),transparent 45%),
-        radial-gradient(circle at 85% 75%,rgba(0,212,255,0.08),transparent 45%);
-    }
-
-    .userContainer{
-        max-width:700px;
-        width:100%;
-        background:var(--card);
-        border:1px solid var(--border);
-        border-radius:var(--radius-lg);
-        backdrop-filter:blur(20px);
-        padding:48px;
-        text-align:center;
-        box-shadow:0 20px 60px rgba(0,0,0,0.4);
-        animation:fadeIn 0.6s cubic-bezier(0.16,1,0.3,1);
-        position:relative;
-    }
-
-    @keyframes fadeIn{
-        from{opacity:0;transform:translateY(20px);}
-        to{opacity:1;transform:translateY(0);}
-    }
-
-    .back-link{
-        display:inline-flex;
-        align-items:center;
-        gap:6px;
-        font-size:14px;
-        font-weight:500;
-        text-decoration:none;
-        color:var(--text-dim);
-        transition:color 0.2s;
-        position:absolute;
-        top:24px;
-        left:24px;
-    }
-
-    .back-link i{width:16px;height:16px;}
-    .back-link:hover{color:var(--secondary);}
-
-    .logo-icon{
-        width:56px;
-        height:56px;
-        background:linear-gradient(135deg,var(--primary),var(--secondary));
-        border-radius:16px;
-        display:inline-flex;
-        align-items:center;
-        justify-content:center;
-        margin:24px auto 18px;
-        box-shadow:0 8px 30px rgba(88,101,242,0.3);
-    }
-
-    .logo-icon i{width:28px;height:28px;color:white;}
-
-    h1{
-        font-size:28px;
-        font-weight:800;
-        letter-spacing:-0.5px;
-        background:linear-gradient(135deg,var(--primary),var(--secondary));
-        -webkit-background-clip:text;
-        -webkit-text-fill-color:transparent;
-        background-clip:text;
-        margin-bottom:8px;
-    }
-
-    .title{
-        color:var(--text-dim);
-        font-size:14px;
-        margin-bottom:32px;
-    }
-
-    /* User cards */
-    .userCard{
-        background:var(--card);
-        border:1px solid var(--border);
-        border-radius:var(--radius);
-        padding:20px 24px;
-        margin-bottom:12px;
-        display:flex;
-        justify-content:space-between;
-        align-items:center;
-        transition:all 0.25s;
-    }
-
-    .userCard:hover{
-        border-color:var(--border-hover);
-        background:var(--card-hover);
-        transform:translateY(-2px);
-        box-shadow:0 8px 24px rgba(0,0,0,0.2);
-    }
-
-    .userInfo{
-        text-align:left;
-        display:flex;
-        align-items:center;
-        gap:16px;
-    }
-
-    .user-avatar{
-        width:42px;
-        height:42px;
-        border-radius:12px;
-        display:flex;
-        align-items:center;
-        justify-content:center;
-        background:rgba(88,101,242,0.12);
-        color:var(--primary);
-        flex-shrink:0;
-    }
-
-    .user-avatar i{width:20px;height:20px;}
-
-    .user-avatar.empty{
-        background:rgba(255,255,255,0.04);
-        color:var(--text-muted);
-    }
-
-    .user-details h3{
-        font-size:15px;
-        font-weight:600;
-        margin-bottom:3px;
-    }
-
-    .user-details span{
-        font-size:13px;
-        color:var(--text-dim);
-    }
-
-    .user-details .prefix{
-        color:var(--secondary);
-        font-weight:500;
-    }
-
-    .disconnect{
-        background:rgba(239,68,68,0.1);
-        border:1px solid rgba(239,68,68,0.15);
-        padding:8px 16px;
-        border-radius:10px;
-        cursor:pointer;
-        color:#ef4444;
-        font-weight:600;
-        font-size:13px;
-        transition:all 0.2s;
-        display:inline-flex;
-        align-items:center;
-        gap:6px;
-    }
-
-    .disconnect i{width:14px;height:14px;}
-
-    .disconnect:hover{
-        background:rgba(239,68,68,0.2);
-        transform:scale(1.03);
-    }
-
-    /* Footer */
-    .footer{
-        margin-top:28px;
-        font-size:12px;
-        color:var(--text-muted);
-    }
-
-    /* Confirmation modal */
-    .confirmOverlay{
-        position:fixed;
-        top:0;
-        left:0;
-        width:100%;
-        height:100%;
-        background:rgba(0,0,0,0.7);
-        backdrop-filter:blur(4px);
-        display:flex;
-        justify-content:center;
-        align-items:center;
-        z-index:999;
-    }
-
-    .confirmModal{
-        background:rgba(20,20,28,0.98);
-        padding:36px;
-        border-radius:var(--radius-lg);
-        text-align:center;
-        width:340px;
-        border:1px solid var(--border);
-        box-shadow:0 20px 60px rgba(0,0,0,0.5);
-        animation:fadeIn 0.3s ease;
-    }
-
-    .confirmModal .modal-icon{
-        width:48px;
-        height:48px;
-        border-radius:14px;
-        background:rgba(239,68,68,0.12);
-        color:#ef4444;
-        display:inline-flex;
-        align-items:center;
-        justify-content:center;
-        margin-bottom:16px;
-    }
-
-    .confirmModal .modal-icon i{width:24px;height:24px;}
-
-    .confirmModal h2{
-        font-size:18px;
-        font-weight:700;
-        margin-bottom:8px;
-        background:none;
-        -webkit-text-fill-color:var(--text);
-    }
-
-    .confirmModal p{
-        color:var(--text-dim);
-        font-size:14px;
-        margin-bottom:24px;
-    }
-
-    .confirmButtons{
-        display:flex;
-        gap:12px;
-        justify-content:center;
-    }
-
-    .yesBtn,.noBtn{
-        border:none;
-        padding:10px 24px;
-        border-radius:10px;
-        color:white;
-        cursor:pointer;
-        font-weight:600;
-        font-size:14px;
-        transition:all 0.2s;
-    }
-
-    .yesBtn{
-        background:linear-gradient(135deg,#ef4444,#dc2626);
-        box-shadow:0 4px 12px rgba(239,68,68,0.3);
-    }
-
-    .noBtn{
-        background:rgba(255,255,255,0.08);
-        border:1px solid var(--border);
-    }
-
-    .yesBtn:hover,.noBtn:hover{
-        transform:translateY(-2px);
-    }
-
-    @media(max-width:640px){
-        .userContainer{padding:28px 20px;}
-        h1{font-size:24px;}
-        .userCard{flex-direction:column;gap:12px;}
-    }
-</style>
 </head>
 
 <body>
 
-<div class="userContainer">
+<main class="panel narrow">
 
-<a href="/admin" class="back-link">
-    <i data-lucide="arrow-left"></i>
-    Retour
-</a>
+<header class="topbar">
+    <div class="topbar-left">
+        <a class="back-link" href="/admin"><i data-lucide="arrow-left"></i> Retour</a>
+        <a class="brand" href="/">
+            <span class="brand-mark"><i data-lucide="bot"></i></span>
+            MACHINE <b>VB3</b>
+        </a>
+    </div>
+    <span class="status-badge offline" data-status="offline">
+        <span class="status-dot"></span>
+        <span data-status-text>Hors ligne</span>
+    </span>
+</header>
 
-<div class="logo-icon">
+<section class="hero reveal">
+    <div class="logo-icon sm"><i data-lucide="users"></i></div>
+    <h1>Utilisateurs</h1>
+    <p class="subtitle">Gérez les utilisateurs connectés à votre bot WhatsApp.</p>
+</section>
+
+<div class="chip reveal d1" style="width:100%;justify-content:center;margin-bottom:22px;">
     <i data-lucide="users"></i>
+    <b data-users>0</b>&nbsp;/&nbsp;<span data-max>4</span>&nbsp;connectés
 </div>
 
-<h1>MACHINE VB3<br>USERS</h1>
+<div id="usersContainer" class="reveal d2"></div>
 
-<p class="title">
-    Gérez les utilisateurs connectés à votre bot WhatsApp.
-</p>
+<footer class="footer">
+    <i data-lucide="copyright"></i>
+    <span><b>MACHINE VB3</b> — Bot IA WhatsApp de nouvelle génération · 2026 Tous droits réservés</span>
+</footer>
 
-<div id="usersContainer"></div>
+</main>
 
-<div class="footer">
-    MACHINE VB3 · User Interface
-</div>
-
-</div>
-
-<!-- Confirmation modal -->
-<div id="confirmBox" style="display:none;" class="confirmOverlay">
-    <div class="confirmModal">
-        <div class="modal-icon">
-            <i data-lucide="alert-triangle"></i>
-        </div>
-        <h2>Confirmer la déconnexion</h2>
+<!-- Confirmation -->
+<div id="confirmBox" class="modal-overlay">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+        <div class="modal-icon"><i data-lucide="alert-triangle"></i></div>
+        <h3 id="confirmTitle">Confirmer la déconnexion</h3>
         <p id="confirmText"></p>
-        <div class="confirmButtons">
-            <button class="yesBtn" onclick="confirmDisconnect()">Confirmer</button>
-            <button class="noBtn" onclick="closeConfirm()">Annuler</button>
+        <div class="modal-actions">
+            <button type="button" class="btn btn-danger" onclick="confirmDisconnect()">Confirmer</button>
+            <button type="button" class="btn btn-ghost" onclick="closeConfirm()">Annuler</button>
         </div>
     </div>
 </div>
 
+<script src="/assets/theme.js"></script>
 <script>
-lucide.createIcons();
+const MAX_FALLBACK = 4;
+let selectedNumber = null;
+let lastHTML = '';
 
-async function loadUsers(){
-    try{
-        const res = await fetch("/status")
-        const data = await res.json()
-        const container = document.getElementById("usersContainer")
-        container.innerHTML = ""
-        const maxUsers = 3
+function renderUsers(data){
+    const container = document.getElementById('usersContainer');
+    const list = Array.isArray(data.list) ? data.list : [];
+    const max = data.max || MAX_FALLBACK;
+    let html = '';
 
-        for(let i=0;i<maxUsers;i++){
-            let user = data.list[i]
-            if(user){
-                container.innerHTML += `
-                <div class="userCard">
-                    <div class="userInfo">
-                        <div class="user-avatar">
-                            <i data-lucide="user"></i>
-                        </div>
-                        <div class="user-details">
-                            <h3>Utilisateur ${i+1}</h3>
-                            <span>Numéro : ${user.number}</span><br>
-                            <span class="prefix">Préfixe : ${user.prefix}</span>
-                        </div>
+    for(let i = 0; i < max; i++){
+        const user = list[i];
+
+        if(user){
+            html += `
+            <div class="user-card">
+                <div class="user-info">
+                    <div class="user-avatar"><i data-lucide="user"></i></div>
+                    <div class="user-details">
+                        <h3>Utilisateur ${i + 1}</h3>
+                        <p>Numéro : ${MB.escapeHtml(user.number)}</p>
+                        <p class="prefix">Préfixe : ${MB.escapeHtml(user.prefix || '*')}</p>
                     </div>
-                    <button class="disconnect" onclick="askDisconnect('${user.number}')">
-                        <i data-lucide="unplug"></i>
-                        Déconnecter
-                    </button>
-                </div>`
-            }else{
-                container.innerHTML += `
-                <div class="userCard">
-                    <div class="userInfo">
-                        <div class="user-avatar empty">
-                            <i data-lucide="user-x"></i>
-                        </div>
-                        <div class="user-details">
-                            <h3>Utilisateur ${i+1}</h3>
-                            <span>Aucun utilisateur connecté</span>
-                        </div>
+                </div>
+                <button type="button" class="btn-mini" onclick="askDisconnect('${MB.escapeHtml(user.number)}')">
+                    <i data-lucide="unplug"></i>
+                    Déconnecter
+                </button>
+            </div>`;
+        }else{
+            html += `
+            <div class="user-card" style="opacity:.65;">
+                <div class="user-info">
+                    <div class="user-avatar empty"><i data-lucide="user-x"></i></div>
+                    <div class="user-details">
+                        <h3>Utilisateur ${i + 1}</h3>
+                        <p>Aucun utilisateur connecté</p>
                     </div>
-                </div>`
-            }
+                </div>
+            </div>`;
         }
-        lucide.createIcons();
-    }catch(e){}
+    }
+
+    if(list.length === 0){
+        html = `
+        <div class="empty-state">
+            <i data-lucide="user-x"></i>
+            <p>Aucun bot connecté pour le moment</p>
+            <small>Appairez un numéro depuis la page d'accueil.</small>
+        </div>`;
+    }
+
+    if(html === lastHTML) return;
+    lastHTML = html;
+    container.innerHTML = html;
+    MB.icons();
 }
 
-let selectedNumber = null
-
 function askDisconnect(number){
-    selectedNumber = number
-    document.getElementById("confirmText").innerText =
-        "Voulez-vous vraiment déconnecter " + number + " ?"
-    document.getElementById("confirmBox").style.display = "flex"
+    selectedNumber = number;
+    document.getElementById('confirmText').textContent =
+        'Voulez-vous vraiment déconnecter ' + number + ' ?';
+    document.getElementById('confirmBox').classList.add('open');
+    MB.icons();
 }
 
 function closeConfirm(){
-    document.getElementById("confirmBox").style.display = "none"
-    selectedNumber = null
+    document.getElementById('confirmBox').classList.remove('open');
+    selectedNumber = null;
 }
 
 async function confirmDisconnect(){
-    if(!selectedNumber) return
+    if(!selectedNumber) return;
+    const number = selectedNumber;
+    closeConfirm();
 
-    const res = await fetch("/disconnect",{
-        method:"POST",
-        headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({number:selectedNumber})
-    })
+    try{
+        const res = await fetch('/disconnect', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({number})
+        });
+        const data = await res.json();
 
-    const data = await res.json()
-    closeConfirm()
-
-    if(data.success){
-        alert("Utilisateur déconnecté")
-        loadUsers()
-    }else{
-        alert(data.message)
+        if(data.success){
+            MB.toast('Utilisateur déconnecté', 'success');
+            MB.status();
+        }else{
+            MB.toast(data.message || 'Déconnexion impossible', 'error');
+        }
+    }catch(e){
+        MB.toast('Serveur injoignable', 'error');
     }
 }
 
-loadUsers()
-setInterval(loadUsers,5000)
+document.addEventListener('mb:status', (e) => renderUsers(e.detail));
+document.getElementById('confirmBox').addEventListener('click', (e) => {
+    if(e.target.id === 'confirmBox') closeConfirm();
+});
 </script>
 
 </body>
