@@ -76,10 +76,11 @@ _Tape une commande sans oublier le préfixe (${prefix})_
 
 ╭══〔 📥 *DOWNLOAD & MÉDIAS* 〕═╮
 │ 🎵  ${prefix}play <musique>
-│ ▶️  ${prefix}youtube <sujet>
+│ 🎧  ${prefix}music <musique> <qualité>
+│ 🎬  ${prefix}video <titre/lien>
 │ 🎬  ${prefix}ytmp4 <lien> <qualité>
+│ ▶️  ${prefix}youtube <sujet>
 │ 🔎  ${prefix}ytsearch <mot clé>
-│ 🎵  ${prefix}music <musique> <qualité>
 ╰═════════════════
 
 ╭══〔 🎮 *GAMES CENTER* 〕═╮

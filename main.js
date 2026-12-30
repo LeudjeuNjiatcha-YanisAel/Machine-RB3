@@ -88,6 +88,7 @@ const { setGroupDescription,setGroupName,setGroupPhoto } = require('./commands/g
 
 const playCommand = require('./commands/play');
 const songCommand = require('./commands/song');
+const videoCommand = require('./commands/video');
 const {aiCommand,callGeminiOfficial} = require('./commands/ai');
 const { handleTranslateCommand } = require('./commands/translate');
 const { reactToAllMessages,handleAreactCommand } = require('./lib/reactions');
@@ -822,6 +823,10 @@ async function handleMessages(sock,messageUpdate,printLog) {
             case userMessage.startsWith(prefix+'play') || userMessage.startsWith(prefix+'mp3') || userMessage.startsWith(prefix+'ytmp3') || userMessage.startsWith(prefix+'song'):
                 await songCommand(sock,chatId,message);
                 break;
+            case userMessage.startsWith(prefix+'video') || userMessage.startsWith(prefix+'vid'):
+                await videoCommand(sock, chatId, message);
+                commandExecuted = true;
+                break;
             case userMessage.startsWith(prefix+'gpt') || userMessage.startsWith(prefix+'gemini') || userMessage.startsWith(prefix+'deepseek') || userMessage.startsWith(prefix+'llama') || userMessage.startsWith(prefix+'cerebras') || userMessage.startsWith(prefix+'ai') || userMessage.startsWith(prefix+'hackbox')  || userMessage.startsWith(prefix+'nano') || userMessage.startsWith(prefix+'img') || userMessage.startsWith(prefix+'transcribe'):
                 await aiCommand(sock,chatId,message);
                 break;
@@ -943,14 +948,8 @@ async function handleMessages(sock,messageUpdate,printLog) {
             break;
 
             default:
-                if (isGroup) {
-                    // Handle non-command group messages
-                    if (userMessage) {  // Make sure there's a message
-                        await handleChatbotResponse(sock,chatId,message,userMessage,senderId);
-                    }
-                    await handleTagDetection(sock,chatId,message,senderId);
-                    await handleMentionDetection(sock,chatId,message);
-                }
+                // For unknown commands, don't auto-trigger chatbot/tag/mention again here.
+                // Non-command messages are already handled earlier.
                 commandExecuted = false;
                 break;
         }
