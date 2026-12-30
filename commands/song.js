@@ -19,14 +19,14 @@ function getAudioQuality(arg) {
             return { bitrate: '64k', label: '64 kbps' };
         case '192':
         case 'high':
-            return { bitrate: '192 kbps' };
+            return { bitrate: '192k', label: '192 kbps' };
         case '320':
         case 'max':
-            return { bitrate: '320 kbps' };
+            return { bitrate: '320k', label: '320 kbps' };
         case '128':
         case 'medium':
         default:
-            return { bitrate: '128 kbps' };
+            return { bitrate: '128k', label: '128 kbps' };
     }
 }
 
@@ -49,7 +49,7 @@ async function songCommand(sock, chatId, message) {
         const args = text.split(' ').slice(1);
         if (!args.length) {
             return sock.sendMessage(chatId, {
-                text: '🎵 Utilisation : *play titre [low|medium|high|max]*'
+                text: '🎵 Utilisation : *play titre [low|medium|high|max]*\nEx: *play believer high*'
             }, { quoted: message });
         }
 
@@ -69,7 +69,8 @@ async function songCommand(sock, chatId, message) {
         }
 
         const video = search.videos[0];
-        const cacheFile = path.join(CACHE_DIR, `${video.videoId}-${quality.bitrate}.mp3`);
+        const safeBitrate = String(quality.bitrate).replace(/[^0-9a-z]/gi, '');
+        const cacheFile = path.join(CACHE_DIR, `${video.videoId}-${safeBitrate}.mp3`);
 
         // 📩 MESSAGE DÉTAILLÉ
         await sock.sendMessage(chatId, {
@@ -99,36 +100,46 @@ async function songCommand(sock, chatId, message) {
         const tmpFile = path.join(os.tmpdir(), `yt-${Date.now()}.mp3`);
 
         const yt = spawn('yt-dlp', [
-            '--js-runtimes', 'node',
-            '-f', 'ba',
+            '-f', 'bestaudio[ext=m4a]/bestaudio/best',
             '--extract-audio',
             '--audio-format', 'mp3',
             '--audio-quality', quality.bitrate,
-            '--user-agent', 'com.google.android.youtube/19.09.37 (Linux; Android 14)',
-            '--add-header', 'X-Youtube-Client-Name:3',
-            '--add-header', 'X-Youtube-Client-Version:19.09.37',
             '--no-playlist',
+            '--no-warnings',
             '-o', tmpFile,
             video.url
         ]);
 
-        yt.stderr.on('data', d => console.log('[yt-dlp]', d.toString()));
+        let ytErr = '';
+        yt.stderr.on('data', d => {
+            const t = d.toString();
+            ytErr += t;
+            console.log('[yt-dlp]', t);
+        });
 
         yt.on('close', async (code) => {
-            if (code !== 0 || !fs.existsSync(tmpFile)) {
-                return sock.sendMessage(chatId, {
-                    text: '❌ Erreur lors du téléchargement.'
+            try {
+                if (code !== 0 || !fs.existsSync(tmpFile)) {
+                    console.error('[song] yt-dlp failed:', ytErr.slice(-400));
+                    return await sock.sendMessage(chatId, {
+                        text: '❌ Erreur lors du téléchargement. Réessaie avec un autre titre ou plus tard.'
+                    }, { quoted: message });
+                }
+
+                fs.renameSync(tmpFile, cacheFile);
+                const audio = fs.readFileSync(cacheFile);
+
+                await sock.sendMessage(chatId, {
+                    audio,
+                    mimetype: 'audio/mpeg',
+                    fileName: `${video.title}.mp3`
                 }, { quoted: message });
+            } catch (e) {
+                console.error('[song] send error:', e);
+                try {
+                    await sock.sendMessage(chatId, { text: '❌ Erreur lors de l’envoi du fichier audio.' }, { quoted: message });
+                } catch {}
             }
-
-            fs.renameSync(tmpFile, cacheFile);
-            const audio = fs.readFileSync(cacheFile);
-
-            await sock.sendMessage(chatId, {
-                audio,
-                mimetype: 'audio/mpeg',
-                fileName: `${video.title}.mp3`
-            }, { quoted: message });
         });
 
     } catch (err) {
