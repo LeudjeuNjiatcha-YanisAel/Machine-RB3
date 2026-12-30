@@ -462,9 +462,41 @@ app.post("/disconnect", async (req,res)=>{
     }
 
 })
+async function restoreExistingSessions() {
+    try {
+        // Restaure depuis SESSION_DATA (si fourni) avant de scanner les sessions locales
+        await restoreSessionFromEnv();
+
+        const sessionsRoot = path.join(__dirname, './sessions');
+        if (!fs.existsSync(sessionsRoot)) fs.mkdirSync(sessionsRoot, { recursive: true });
+
+        const entries = fs.readdirSync(sessionsRoot, { withFileTypes: true });
+        const sessionDirs = entries.filter(e => e.isDirectory()).map(e => e.name);
+
+        if (sessionDirs.length === 0) {
+            console.log('ℹ️ Aucune session locale à restaurer');
+            return;
+        }
+
+        console.log(`🔄 Restauration de ${sessionDirs.length} session(s) locale(s)...`);
+        for (const number of sessionDirs) {
+            if (bots[number]) continue;
+            try {
+                await startMachineBot(number);
+                await delay(1500);
+            } catch (e) {
+                console.log('⚠️ Restauration échouée pour', number, e?.message || e);
+            }
+        }
+    } catch (err) {
+        console.error('❌ Erreur restoreExistingSessions:', err?.message || err);
+    }
+}
+
 // Démarrage du serveur web
 app.listen(PORT, () => {
     console.log(`🌍 Serveur HTTP actif sur le port ${PORT}`);
+    restoreExistingSessions().catch(err => console.error('restoreExistingSessions:', err));
 });
 
 // C'est Pour Pinger Le Bot Toutes Les 5 Minutes Pour Eviter Qu'il Se Deconnecte Sur render

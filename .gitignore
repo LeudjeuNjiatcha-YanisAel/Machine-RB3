@@ -3,3 +3,13 @@ node_modules/
 statuses/
 .vscode
 cookies.json
+
+# Runtime / secrets
+sessions/
+session/
+.session_restore_tmp/
+tmp/
+temp/
+data/*_userGroupData.json
+data/*_messageCount.json
+*.log
