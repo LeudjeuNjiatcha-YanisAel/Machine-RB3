@@ -236,6 +236,11 @@ const PORT = process.env.PORT || 3000;
 
 
 // Ajout des routes au serveur
+app.use('/assets', express.static(path.join(__dirname, 'assets'), {
+    maxAge: '1h',
+    fallthrough: true
+}))
+
 app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, 'index.html'));
 });
@@ -272,6 +277,7 @@ app.get("/status",(req,res)=>{
     res.json({
     connected:Object.keys(bots).length > 0,
     users:Object.keys(bots).length,
+    max:MAX_USERS,
     list:list
     })
 })
@@ -358,7 +364,7 @@ function addLog(message){
 }
 
 app.get("/log",(req,res)=>{
-    res.json(log)
+    res.json(global.COMMAND_LOGS || log || [])
 })
 
 app.get("/logs",(req,res)=>{

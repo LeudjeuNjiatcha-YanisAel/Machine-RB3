@@ -4,385 +4,46 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#04040b">
 
-<title>MACHINE VB3 | WhatsApp AI Bot</title>
+<title>MACHINE VB3 | Bot WhatsApp IA</title>
 <meta name="description" content="Bot WhatsApp nouvelle génération propulsé par l'IA. Automatisation, modération et outils média.">
+<meta property="og:title" content="MACHINE VB3 | Bot WhatsApp IA">
+<meta property="og:description" content="Bot WhatsApp nouvelle génération propulsé par l'IA. Automatisation, modération et outils média.">
+<meta property="og:type" content="website">
 
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/theme.css">
 <script src="https://unpkg.com/lucide@latest"></script>
-
-<style>
-    :root{
-        --primary:#5865F2;
-        --secondary:#00d4ff;
-        --danger:#ef0f17;
-        --bg:#050507;
-        --card:rgba(255,255,255,0.04);
-        --card-hover:rgba(255,255,255,0.07);
-        --border:rgba(255,255,255,0.07);
-        --border-hover:rgba(88,101,242,0.5);
-        --text:#ffffff;
-        --text-dim:#8b95a5;
-        --text-muted:#5a6372;
-        --radius:16px;
-        --radius-lg:24px;
-    }
-
-    *{
-        margin:0;
-        padding:0;
-        box-sizing:border-box;
-        font-family:'Inter',system-ui,-apple-system,sans-serif;
-    }
-
-    body{
-        background:var(--bg);
-        color:var(--text);
-        min-height:100vh;
-        display:flex;
-        justify-content:center;
-        align-items:flex-start;
-        padding:40px 20px;
-        background-image:
-        radial-gradient(circle at 20% 15%,rgba(88,101,242,0.12),transparent 45%),
-        radial-gradient(circle at 85% 75%,rgba(0,212,255,0.08),transparent 45%);
-    }
-
-    .container{
-        max-width:920px;
-        width:100%;
-        background:var(--card);
-        border:1px solid var(--border);
-        border-radius:var(--radius-lg);
-        backdrop-filter:blur(20px);
-        padding:48px;
-        box-shadow:0 20px 60px rgba(0,0,0,0.4);
-        animation:fadeIn 0.6s cubic-bezier(0.16,1,0.3,1);
-        position:relative;
-    }
-
-    @keyframes fadeIn{
-        from{opacity:0; transform:translateY(20px);}
-        to{opacity:1; transform:translateY(0);}
-    }
-
-    /* Header */
-    .header{
-        display:flex;
-        justify-content:space-between;
-        align-items:center;
-        margin-bottom:40px;
-    }
-
-    .header-left{
-        display:flex;
-        align-items:center;
-        gap:10px;
-    }
-
-    .header-left .user-count{
-        font-size:14px;
-        font-weight:600;
-        color:var(--secondary);
-        background:rgba(0,212,255,0.1);
-        padding:6px 14px;
-        border-radius:20px;
-        border:1px solid rgba(0,212,255,0.15);
-    }
-
-    .status-badge{
-        display:flex;
-        align-items:center;
-        gap:8px;
-        font-size:13px;
-        font-weight:600;
-        padding:6px 14px;
-        border-radius:20px;
-    }
-
-    .status-badge.offline{
-        color:#ff5c5c;
-        background:rgba(255,59,59,0.1);
-        border:1px solid rgba(255,59,59,0.15);
-    }
-
-    .status-badge.online{
-        color:#34d399;
-        background:rgba(52,211,153,0.1);
-        border:1px solid rgba(52,211,153,0.15);
-    }
-
-    .status-dot{
-        width:8px;
-        height:8px;
-        border-radius:50%;
-        background:currentColor;
-    }
-
-    .status-badge.online .status-dot{
-        animation:pulse-dot 2s infinite;
-    }
-
-    @keyframes pulse-dot{
-        0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(52,211,153,0.4);}
-        50%{opacity:0.8;box-shadow:0 0 0 6px rgba(52,211,153,0);}
-    }
-
-    /* Hero */
-    .hero{
-        text-align:center;
-        margin-bottom:48px;
-    }
-
-    .logo-icon{
-        width:64px;
-        height:64px;
-        background:linear-gradient(135deg,var(--primary),var(--secondary));
-        border-radius:18px;
-        display:inline-flex;
-        align-items:center;
-        justify-content:center;
-        margin-bottom:20px;
-        box-shadow:0 8px 30px rgba(88,101,242,0.3);
-    }
-
-    .logo-icon i{
-        width:32px;
-        height:32px;
-        color:white;
-    }
-
-    h1{
-        font-size:44px;
-        font-weight:800;
-        letter-spacing:-1px;
-        background:linear-gradient(135deg,var(--primary),var(--secondary));
-        -webkit-background-clip:text;
-        -webkit-text-fill-color:transparent;
-        background-clip:text;
-        margin-bottom:12px;
-    }
-
-    h2{
-        font-size:28px;
-        font-weight:700;
-        letter-spacing:-0.5px;
-        background:linear-gradient(135deg,var(--primary),var(--secondary));
-        -webkit-background-clip:text;
-        -webkit-text-fill-color:transparent;
-        background-clip:text;
-        margin-bottom:8px;
-    }
-
-    .subtitle{
-        color:var(--text-dim);
-        font-size:16px;
-        line-height:1.6;
-        max-width:560px;
-        margin:0 auto;
-    }
-
-    /* Buttons */
-    .buttons{
-        display:flex;
-        gap:14px;
-        justify-content:center;
-        flex-wrap:wrap;
-        margin:32px 0 48px;
-    }
-
-    .btn{
-        padding:13px 28px;
-        border-radius:12px;
-        font-weight:600;
-        font-size:14px;
-        text-decoration:none;
-        color:white;
-        transition:all 0.2s ease;
-        display:inline-flex;
-        align-items:center;
-        gap:8px;
-        border:none;
-        cursor:pointer;
-    }
-
-    .btn i{width:18px;height:18px;}
-
-    .primary{
-        background:linear-gradient(135deg,var(--primary),#7c8af8);
-        box-shadow:0 4px 16px rgba(88,101,242,0.3);
-    }
-
-    .secondary-btn{
-        background:linear-gradient(135deg,#0ea5e9,var(--secondary));
-        box-shadow:0 4px 16px rgba(0,212,255,0.25);
-    }
-
-    .admin-btn{
-        background:linear-gradient(135deg,#f97316,#ef4444);
-        box-shadow:0 4px 16px rgba(239,68,68,0.25);
-    }
-
-    .btn:hover{
-        transform:translateY(-2px);
-        filter:brightness(1.1);
-    }
-
-    /* Section titles */
-    .section-title{
-        text-align:center;
-        margin:48px 0 24px;
-    }
-
-    .section-label{
-        display:inline-flex;
-        align-items:center;
-        gap:8px;
-        font-size:12px;
-        font-weight:600;
-        text-transform:uppercase;
-        letter-spacing:1.5px;
-        color:var(--secondary);
-        margin-bottom:10px;
-    }
-
-    .section-label i{width:14px;height:14px;}
-
-    /* Feature grid */
-    .features{
-        display:grid;
-        grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
-        gap:16px;
-    }
-
-    .feature{
-        background:var(--card);
-        padding:24px;
-        border-radius:var(--radius);
-        border:1px solid var(--border);
-        transition:all 0.25s ease;
-        text-align:left;
-    }
-
-    .feature:hover{
-        transform:translateY(-4px);
-        border-color:var(--border-hover);
-        background:var(--card-hover);
-        box-shadow:0 12px 32px rgba(88,101,242,0.12);
-    }
-
-    .feature-icon{
-        width:40px;
-        height:40px;
-        border-radius:10px;
-        display:flex;
-        align-items:center;
-        justify-content:center;
-        margin-bottom:14px;
-    }
-
-    .feature-icon i{width:20px;height:20px;}
-
-    .feature-icon.blue{background:rgba(88,101,242,0.12);color:var(--primary);}
-    .feature-icon.cyan{background:rgba(0,212,255,0.12);color:var(--secondary);}
-    .feature-icon.green{background:rgba(52,211,153,0.12);color:#34d399;}
-    .feature-icon.orange{background:rgba(249,115,22,0.12);color:#f97316;}
-    .feature-icon.red{background:rgba(239,68,68,0.12);color:#ef4444;}
-    .feature-icon.purple{background:rgba(168,85,247,0.12);color:#a855f7;}
-
-    .feature h3{
-        font-size:15px;
-        font-weight:600;
-        margin-bottom:6px;
-    }
-
-    .feature p{
-        font-size:13px;
-        color:var(--text-dim);
-        line-height:1.5;
-    }
-
-    /* Console */
-    .console-wrapper{
-        margin-top:40px;
-    }
-
-    .console-header{
-        display:flex;
-        align-items:center;
-        gap:8px;
-        margin-bottom:10px;
-        color:var(--text-dim);
-        font-size:13px;
-        font-weight:600;
-    }
-
-    .console-header i{width:16px;height:16px;color:var(--secondary);}
-
-    .console{
-        background:rgba(0,0,0,0.6);
-        border-radius:12px;
-        padding:16px;
-        text-align:left;
-        height:200px;
-        overflow-y:auto;
-        font-size:13px;
-        border:1px solid var(--border);
-    }
-
-    .console::-webkit-scrollbar{width:4px;}
-    .console::-webkit-scrollbar-track{background:transparent;}
-    .console::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:4px;}
-
-    .log{
-        color:rgba(0,212,255,0.8);
-        margin-bottom:4px;
-        font-family:'JetBrains Mono',monospace;
-        font-size:12px;
-    }
-
-    /* Footer */
-    .footer{
-        margin-top:40px;
-        text-align:center;
-        font-size:12px;
-        color:var(--text-muted);
-        display:flex;
-        align-items:center;
-        justify-content:center;
-        gap:6px;
-    }
-
-    .footer i{width:12px;height:12px;}
-
-    @media(max-width:640px){
-        .container{padding:28px 20px;}
-        h1{font-size:32px;}
-        .header{flex-direction:column;gap:12px;}
-    }
-</style>
 </head>
 
 <body>
 
-<div class="container">
+<main class="panel">
 
-<!-- Header bar -->
-<div class="header">
-    <div class="header-left">
-        <div class="user-count" id="usersCount">
-            <span id="users">0</span> / 4 connectés
-        </div>
+<!-- Barre supérieure -->
+<header class="topbar">
+    <a class="brand" href="/">
+        <span class="brand-mark"><i data-lucide="bot"></i></span>
+        MACHINE <b>VB3</b>
+    </a>
+    <div class="topbar-right">
+        <span class="chip">
+            <i data-lucide="users"></i>
+            <b data-users>0</b>&nbsp;/&nbsp;<span data-max>4</span>&nbsp;connectés
+        </span>
+        <span class="status-badge offline" data-status="offline">
+            <span class="status-dot"></span>
+            <span data-status-text>Hors ligne</span>
+        </span>
     </div>
-    <div class="status-badge offline" id="botStatus">
-        <span class="status-dot"></span>
-        Hors ligne
-    </div>
-</div>
+</header>
 
-<!-- Hero section -->
-<div class="hero">
+<!-- Hero -->
+<section class="hero reveal">
     <div class="logo-icon">
         <i data-lucide="bot"></i>
     </div>
@@ -391,97 +52,103 @@
         Bot WhatsApp nouvelle génération propulsé par l'IA.<br>
         Automatisation des discussions, modération et outils média.
     </p>
-</div>
+    <div class="pill-row">
+        <span class="pill">Baileys</span>
+        <span class="pill">Gemini · GPT</span>
+        <span class="pill">Multi-comptes</span>
+        <span class="pill">Anti-spam</span>
+    </div>
+</section>
 
-<!-- Action buttons -->
-<div class="buttons">
-    <a href="/pair" class="btn primary">
+<!-- Actions -->
+<div class="buttons reveal d1">
+    <a href="/pair" class="btn btn-primary">
         <i data-lucide="link"></i>
         Associer avec un code
     </a>
-    <a href="/qr" class="btn secondary-btn">
+    <a href="/qr" class="btn btn-cyan">
         <i data-lucide="scan"></i>
         Scanner QR Code
     </a>
-    <button onclick="openAdmin()" class="btn admin-btn">
+    <button type="button" onclick="openAdmin()" class="btn btn-amber">
         <i data-lucide="shield"></i>
         Administration
     </button>
 </div>
 
-<!-- Features section -->
-<div class="section-title">
+<!-- Fonctionnalités -->
+<div class="section-title reveal d2">
     <div class="section-label"><i data-lucide="sparkles"></i> Fonctionnalités</div>
     <h2>Un bot complet</h2>
 </div>
 
-<div class="features">
-    <div class="feature">
+<div class="features reveal d2">
+    <article class="feature">
         <div class="feature-icon blue"><i data-lucide="zap"></i></div>
         <h3>Ultra rapide</h3>
         <p>Automatisation instantanée de WhatsApp grâce à Baileys.</p>
-    </div>
-    <div class="feature">
+    </article>
+    <article class="feature">
         <div class="feature-icon cyan"><i data-lucide="brain"></i></div>
         <h3>Réponses IA</h3>
         <p>Conversations intelligentes propulsées par Gemini, GPT et plus.</p>
-    </div>
-    <div class="feature">
+    </article>
+    <article class="feature">
         <div class="feature-icon green"><i data-lucide="download"></i></div>
         <h3>Outils Média</h3>
         <p>Télécharger les médias à visionnage unique et convertir les fichiers.</p>
-    </div>
-    <div class="feature">
+    </article>
+    <article class="feature">
         <div class="feature-icon red"><i data-lucide="shield-check"></i></div>
         <h3>Modération</h3>
         <p>Anti-badword, anti-link, réactions et gestion automatique des groupes.</p>
-    </div>
+    </article>
 </div>
 
-<!-- Commands section -->
-<div class="section-title">
+<!-- Commandes -->
+<div class="section-title reveal d3">
     <div class="section-label"><i data-lucide="terminal"></i> Commandes</div>
     <h2>Commandes du Bot</h2>
-    <p class="subtitle" style="margin-top:6px;">
+    <p class="subtitle" style="margin-top:8px;">
         Utilisez les commandes avec votre préfixe attribué lors de l'appairage.
     </p>
 </div>
 
-<div class="features">
-    <div class="feature">
+<div class="features reveal d3">
+    <article class="feature">
         <div class="feature-icon blue"><i data-lucide="settings"></i></div>
         <h3>Système</h3>
         <p>help / menu · ping · sticker · groupinfo · transcribe · chatbot</p>
-    </div>
-    <div class="feature">
+    </article>
+    <article class="feature">
         <div class="feature-icon red"><i data-lucide="shield"></i></div>
         <h3>Administration</h3>
         <p>mute · unmute · tagall · delete · antibadword · kick · autodelete</p>
-    </div>
-    <div class="feature">
+    </article>
+    <article class="feature">
         <div class="feature-icon orange"><i data-lucide="wrench"></i></div>
         <h3>Outils</h3>
         <p>tts · character · sand · matrix · emojimix · audit · codefix · osint</p>
-    </div>
-    <div class="feature">
+    </article>
+    <article class="feature">
         <div class="feature-icon cyan"><i data-lucide="cpu"></i></div>
         <h3>Intelligence Artificielle</h3>
         <p>gpt · gemini · deepseek · nano · cerebras · llama · hackbox</p>
-    </div>
-    <div class="feature">
+    </article>
+    <article class="feature">
         <div class="feature-icon green"><i data-lucide="download-cloud"></i></div>
         <h3>Download</h3>
-        <p>play · youtube · ytmp4 · ytsearch · music</p>
-    </div>
-    <div class="feature">
+        <p>play · music · video · ytmp4 · youtube · ytsearch</p>
+    </article>
+    <article class="feature">
         <div class="feature-icon purple"><i data-lucide="gamepad-2"></i></div>
         <h3>Games Center</h3>
         <p>tictactoe · million · capital</p>
-    </div>
+    </article>
 </div>
 
 <!-- Console -->
-<div class="console-wrapper">
+<div class="console-wrapper reveal d4">
     <div class="console-header">
         <i data-lucide="terminal"></i>
         Console de connexion
@@ -489,73 +156,30 @@
     <div class="console" id="console"></div>
 </div>
 
-<!-- Footer -->
-<div class="footer">
+<!-- Pied de page -->
+<footer class="footer">
     <i data-lucide="copyright"></i>
-    MACHINE VB3 — Bot IA WhatsApp de nouvelle génération. 2026 Tous droits réservés.
-</div>
+    <span><b>MACHINE VB3</b> — Bot IA WhatsApp de nouvelle génération · 2026 Tous droits réservés</span>
+</footer>
 
-</div>
+</main>
 
-</body>
+<script src="/assets/theme.js"></script>
 <script>
-lucide.createIcons();
-
-async function updateUsers(){
-    try{
-        const res = await fetch("/status")
-        const data = await res.json()
-        const el = document.getElementById("users")
-        if(data.connected){
-            el.innerText = data.users
-        }
-    }catch(e){}
-}
-setInterval(updateUsers,2000)
-updateUsers()
-
-async function checkBot(){
-    try{
-        const res = await fetch("/status")
-        const data = await res.json()
-        const badge = document.getElementById("botStatus")
-
-        if(data.connected){
-            badge.className="status-badge online"
-            badge.innerHTML='<span class="status-dot"></span>Connecté'
-        }else{
-            badge.className="status-badge offline"
-            badge.innerHTML='<span class="status-dot"></span>Hors ligne'
-        }
-    }catch(e){}
-}
-setInterval(checkBot,2000)
-
-async function updateLogs(){
-    try{
-        const res = await fetch("/logs")
-        const logs = await res.json()
-        const consoleBox = document.getElementById("console")
-        consoleBox.innerHTML=""
-        logs.forEach(l=>{
-            const line = document.createElement("div")
-            line.className="log"
-            line.innerText = "["+l.time+"] "+l.msg
-            consoleBox.appendChild(line)
-        })
-        consoleBox.scrollTop = consoleBox.scrollHeight
-    }catch(e){}
-}
-setInterval(updateLogs,2000)
+MB.watchLogs('/logs', 'console');
 
 function openAdmin(){
-    const pass = prompt("Mot de passe administrateur")
-    if(pass === "yanisael2007"){
-        sessionStorage.setItem("adminAccess","ok")
-        window.location.href="/admin"
+    const pass = prompt('Mot de passe administrateur');
+    if(pass === null) return;
+
+    if(pass === 'yanisael2007'){
+        sessionStorage.setItem('adminAccess', 'ok');
+        window.location.href = '/admin';
     }else{
-        alert("Mot de passe incorrect")
+        MB.toast('Mot de passe incorrect', 'error');
     }
 }
 </script>
+
+</body>
 </html>
