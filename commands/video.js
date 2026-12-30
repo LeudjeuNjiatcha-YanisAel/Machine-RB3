@@ -1,11 +1,6 @@
 const axios = require('axios');
 const yts = require('yt-search');
 
-// Izumi API configuration
-const izumi = {
-    baseURL: "https://izumiiiiiiii.dpdns.org"
-};
-
 const AXIOS_DEFAULTS = {
     timeout: 60000,
     headers: {
@@ -30,16 +25,15 @@ async function tryRequest(getter, attempts = 3) {
 }
 
 async function getIzumiVideoByUrl(youtubeUrl) {
-    const apiUrl = `${izumi.baseURL}/downloader/youtube?url=${encodeURIComponent(youtubeUrl)}&format=720`;
+    const apiUrl = `https://izumiiiiiiii.dpdns.org/downloader/youtube?url=${encodeURIComponent(youtubeUrl)}&format=720`;
     const res = await tryRequest(() => axios.get(apiUrl, AXIOS_DEFAULTS));
-    if (res?.data?.result?.download) return res.data.result; // { download, title, ... }
+    if (res?.data?.result?.download) return res.data.result;
     throw new Error('Izumi video api returned no download');
 }
 
 async function getOkatsuVideoByUrl(youtubeUrl) {
     const apiUrl = `https://okatsu-rolezapiiz.vercel.app/downloader/ytmp4?url=${encodeURIComponent(youtubeUrl)}`;
     const res = await tryRequest(() => axios.get(apiUrl, AXIOS_DEFAULTS));
-    // shape: { status, creator, url, result: { status, title, mp4 } }
     if (res?.data?.result?.mp4) {
         return { download: res.data.result.mp4, title: res.data.result.title };
     }
@@ -48,12 +42,11 @@ async function getOkatsuVideoByUrl(youtubeUrl) {
 
 async function videoCommand(sock, chatId, message) {
     try {
-        const text = message.message?.conversation || message.message?.extendedTextMessage?.text;
+        const text = message.message?.conversation || message.message?.extendedTextMessage?.text || '';
         const searchQuery = text.split(' ').slice(1).join(' ').trim();
-        
-        
+
         if (!searchQuery) {
-            await sock.sendMessage(chatId, { text: 'What video do you want to download?' }, { quoted: message });
+            await sock.sendMessage(chatId, { text: '🎬 Quelle vidéo télécharger ?\nEx: *video Alan Walker Faded*' }, { quoted: message });
             return;
         }
 
@@ -64,10 +57,9 @@ async function videoCommand(sock, chatId, message) {
         if (searchQuery.startsWith('http://') || searchQuery.startsWith('https://')) {
             videoUrl = searchQuery;
         } else {
-            // Search YouTube for the video
             const { videos } = await yts(searchQuery);
             if (!videos || videos.length === 0) {
-                await sock.sendMessage(chatId, { text: 'No videos found!' }, { quoted: message });
+                await sock.sendMessage(chatId, { text: '❌ Aucune vidéo trouvée.' }, { quoted: message });
                 return;
             }
             videoUrl = videos[0].url;
@@ -75,7 +67,14 @@ async function videoCommand(sock, chatId, message) {
             videoThumbnail = videos[0].thumbnail;
         }
 
-        // Send thumbnail immediately
+        // Validate YouTube URL
+        const urls = videoUrl.match(/(?:https?:\/\/)?(?:youtu\.be\/|(?:www\.|m\.)?youtube\.com\/(?:watch\?v=|v\/|embed\/|shorts\/|playlist\?list=)?)([a-zA-Z0-9_-]{11})/gi);
+        if (!urls) {
+            await sock.sendMessage(chatId, { text: '❌ Lien YouTube invalide.' }, { quoted: message });
+            return;
+        }
+
+        // Send thumbnail/info immediately
         try {
             const ytId = (videoUrl.match(/(?:youtu\.be\/|v=)([a-zA-Z0-9_-]{11})/) || [])[1];
             const thumb = videoThumbnail || (ytId ? `https://i.ytimg.com/vi/${ytId}/sddefault.jpg` : undefined);
@@ -83,17 +82,13 @@ async function videoCommand(sock, chatId, message) {
             if (thumb) {
                 await sock.sendMessage(chatId, {
                     image: { url: thumb },
-                    caption: `*${captionTitle}*\nDownloading...`
+                    caption: `🎬 *${captionTitle}*\n⬇️ Téléchargement en cours...`
                 }, { quoted: message });
+            } else {
+                await sock.sendMessage(chatId, { text: `🎬 *${captionTitle}*\n⬇️ Téléchargement en cours...` }, { quoted: message });
             }
-        } catch (e) { console.error('[VIDEO] thumb error:', e?.message || e); }
-        
-
-        // Validate YouTube URL
-        let urls = videoUrl.match(/(?:https?:\/\/)?(?:youtu\.be\/|(?:www\.|m\.)?youtube\.com\/(?:watch\?v=|v\/|embed\/|shorts\/|playlist\?list=)?)([a-zA-Z0-9_-]{11})/gi);
-        if (!urls) {
-            await sock.sendMessage(chatId, { text: 'This is not a valid YouTube link!' }, { quoted: message });
-            return;
+        } catch (e) {
+            console.error('[VIDEO] thumb error:', e?.message || e);
         }
 
         // Get video: try Izumi first, then Okatsu fallback
@@ -101,21 +96,20 @@ async function videoCommand(sock, chatId, message) {
         try {
             videoData = await getIzumiVideoByUrl(videoUrl);
         } catch (e1) {
+            console.warn('[VIDEO] Izumi failed, trying Okatsu:', e1?.message || e1);
             videoData = await getOkatsuVideoByUrl(videoUrl);
         }
 
-        // Send video directly using the download URL
         await sock.sendMessage(chatId, {
             video: { url: videoData.download },
             mimetype: 'video/mp4',
             fileName: `${videoData.title || videoTitle || 'video'}.mp4`,
-            caption: `*${videoData.title || videoTitle || 'Video'}*\n\n> *_Downloaded by Knight Bot MD_*`
+            caption: `*${videoData.title || videoTitle || 'Video'}*`
         }, { quoted: message });
-
 
     } catch (error) {
         console.error('[VIDEO] Command Error:', error?.message || error);
-        await sock.sendMessage(chatId, { text: 'Download failed: ' + (error?.message || 'Unknown error') }, { quoted: message });
+        await sock.sendMessage(chatId, { text: '❌ Échec du téléchargement: ' + (error?.message || 'Erreur inconnue') }, { quoted: message });
     }
 }
 

@@ -8,12 +8,11 @@ const path = require('path');
 const os = require('os');
 require('dotenv').config();
 // =======================
-// COOKIES SETUP
+// COOKIES SETUP (optionnel)
 // =======================
 const cookiesPath = path.join(os.tmpdir(), 'yt-cookies.txt');
-
-if (process.env.YT_COOKIES) {
-    fs.writeFileSync(cookiesPath, process.env.YT_COOKIES);
+if (process.env.YT_COOKIES && process.env.YT_COOKIES.trim()) {
+    try { fs.writeFileSync(cookiesPath, process.env.YT_COOKIES); } catch {}
 }
 
 // =======================
@@ -71,45 +70,59 @@ async function playCommand(sock, chatId, message) {
         const video = search.videos[0];
 
         await sock.sendMessage(chatId, {
-            text: `🎧 *${video.title}*\n📀 Qualité : *${quality.label}*\n⏳ *Téléchargement...*`
+            image: { url: video.thumbnail },
+            caption: `🎧 *${video.title}*\n📀 Qualité : *${quality.label}*\n⏳ *Téléchargement...*`
         }, { quoted: message });
 
         const outputPath = path.join(os.tmpdir(), `music-${Date.now()}.mp3`);
 
-        const ytArgs = [
-            '--cookies', cookiesPath,
-            '--sleep-interval', '2',
-            '--max-sleep-interval', '5',
-            '--concurrent-fragments', '1',
-            '-f', 'ba',
+        const ytArgs = [];
+        // Only use cookies if the file actually exists (env-provided)
+        if (fs.existsSync(cookiesPath)) {
+            ytArgs.push('--cookies', cookiesPath);
+        }
+        ytArgs.push(
+            '-f', 'bestaudio[ext=m4a]/bestaudio/best',
             '--extract-audio',
             '--audio-format', 'mp3',
             '--audio-quality', quality.bitrate,
             '--no-playlist',
+            '--no-warnings',
             '-o', outputPath,
             video.url
-        ];
+        );
 
         const yt = spawn('yt-dlp', ytArgs);
 
-        yt.stderr.on('data', d => console.log('[yt-dlp]', d.toString()));
+        let ytErr = '';
+        yt.stderr.on('data', d => {
+            const t = d.toString();
+            ytErr += t;
+            console.log('[yt-dlp]', t);
+        });
 
         yt.on('close', async (code) => {
-            if (code !== 0 || !fs.existsSync(outputPath)) {
-                return sock.sendMessage(chatId, {
-                    text: '❌ Erreur lors du téléchargement.'
+            try {
+                if (code !== 0 || !fs.existsSync(outputPath)) {
+                    console.error('[music] yt-dlp failed:', ytErr.slice(-400));
+                    return await sock.sendMessage(chatId, {
+                        text: '❌ Erreur lors du téléchargement. Réessaie avec un autre titre.'
+                    }, { quoted: message });
+                }
+
+                const audioBuffer = fs.readFileSync(outputPath);
+
+                await sock.sendMessage(chatId, {
+                    audio: audioBuffer,
+                    mimetype: 'audio/mpeg',
+                    fileName: `${video.title}.mp3`
                 }, { quoted: message });
+
+                fs.unlink(outputPath, () => {});
+            } catch (e) {
+                console.error('[music] send error:', e);
+                try { await sock.sendMessage(chatId, { text: '❌ Erreur lors de l’envoi du fichier audio.' }, { quoted: message }); } catch {}
             }
-
-            const audioBuffer = fs.readFileSync(outputPath);
-
-            await sock.sendMessage(chatId, {
-                audio: audioBuffer,
-                mimetype: 'audio/mpeg',
-                fileName: `${video.title}.mp3`
-            }, { quoted: message });
-
-            fs.unlink(outputPath, () => {});
         });
 
     } catch (err) {
