@@ -1,19 +1,6 @@
-process.env.YTDL_NO_UPDATE = '1';
-require('dns').setDefaultResultOrder('ipv4first');
-
-const { spawn } = require('child_process');
 const yts = require('yt-search');
-const fs = require('fs');
-const path = require('path');
-const os = require('os');
+const downloadAudio = require('../lib/downloadAudio');
 require('dotenv').config();
-// =======================
-// COOKIES SETUP (optionnel)
-// =======================
-const cookiesPath = path.join(os.tmpdir(), 'yt-cookies.txt');
-if (process.env.YT_COOKIES && process.env.YT_COOKIES.trim()) {
-    try { fs.writeFileSync(cookiesPath, process.env.YT_COOKIES); } catch {}
-}
 
 // =======================
 // AUDIO QUALITY
@@ -46,7 +33,7 @@ async function playCommand(sock, chatId, message) {
             message.message?.extendedTextMessage?.text ||
             '';
 
-        const args = text.split(' ').slice(1);
+        const args = text.trim().split(/\s+/).slice(1);
         if (!args.length) {
             return sock.sendMessage(chatId, {
                 text: '🎵 Utilisation : *music titre [low|medium|high|max]*'
@@ -59,6 +46,11 @@ async function playCommand(sock, chatId, message) {
         const query = ['low','medium','high','max','64','128','192','320'].includes(lastArg)
             ? args.slice(0, -1).join(' ')
             : args.join(' ');
+        if (!query) {
+            return sock.sendMessage(chatId, {
+                text: '🎵 Indique le titre de la musique à rechercher.'
+            }, { quoted: message });
+        }
 
         const search = await yts(query);
         if (!search.videos?.length) {
@@ -74,56 +66,21 @@ async function playCommand(sock, chatId, message) {
             caption: `🎧 *${video.title}*\n📀 Qualité : *${quality.label}*\n⏳ *Téléchargement...*`
         }, { quoted: message });
 
-        const outputPath = path.join(os.tmpdir(), `music-${Date.now()}.mp3`);
-
-        const ytArgs = [];
-        // Only use cookies if the file actually exists (env-provided)
-        if (fs.existsSync(cookiesPath)) {
-            ytArgs.push('--cookies', cookiesPath);
+        let audioBuffer;
+        try {
+            audioBuffer = await downloadAudio(video.url, quality.bitrate);
+        } catch (error) {
+            console.error('[music] yt-dlp failed:', error);
+            return sock.sendMessage(chatId, {
+                text: '❌ Erreur lors du téléchargement. Réessaie avec un autre titre.'
+            }, { quoted: message });
         }
-        ytArgs.push(
-            '-f', 'bestaudio[ext=m4a]/bestaudio/best',
-            '--extract-audio',
-            '--audio-format', 'mp3',
-            '--audio-quality', quality.bitrate,
-            '--no-playlist',
-            '--no-warnings',
-            '-o', outputPath,
-            video.url
-        );
 
-        const yt = spawn('yt-dlp', ytArgs);
-
-        let ytErr = '';
-        yt.stderr.on('data', d => {
-            const t = d.toString();
-            ytErr += t;
-            console.log('[yt-dlp]', t);
-        });
-
-        yt.on('close', async (code) => {
-            try {
-                if (code !== 0 || !fs.existsSync(outputPath)) {
-                    console.error('[music] yt-dlp failed:', ytErr.slice(-400));
-                    return await sock.sendMessage(chatId, {
-                        text: '❌ Erreur lors du téléchargement. Réessaie avec un autre titre.'
-                    }, { quoted: message });
-                }
-
-                const audioBuffer = fs.readFileSync(outputPath);
-
-                await sock.sendMessage(chatId, {
-                    audio: audioBuffer,
-                    mimetype: 'audio/mpeg',
-                    fileName: `${video.title}.mp3`
-                }, { quoted: message });
-
-                fs.unlink(outputPath, () => {});
-            } catch (e) {
-                console.error('[music] send error:', e);
-                try { await sock.sendMessage(chatId, { text: '❌ Erreur lors de l’envoi du fichier audio.' }, { quoted: message }); } catch {}
-            }
-        });
+        await sock.sendMessage(chatId, {
+            audio: audioBuffer,
+            mimetype: 'audio/mpeg',
+            fileName: `${video.title}.mp3`
+        }, { quoted: message });
 
     } catch (err) {
         console.error('❌ playCommand error:', err);
