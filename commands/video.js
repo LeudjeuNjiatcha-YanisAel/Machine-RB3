@@ -1,5 +1,5 @@
 const axios = require('axios');
-const yts = require('yt-search');
+const { searchYouTube } = require('../lib/youtubeSearch');
 
 const AXIOS_DEFAULTS = {
     timeout: 60000,
@@ -57,7 +57,7 @@ async function videoCommand(sock, chatId, message) {
         if (searchQuery.startsWith('http://') || searchQuery.startsWith('https://')) {
             videoUrl = searchQuery;
         } else {
-            const { videos } = await yts(searchQuery);
+            const { videos } = await searchYouTube(searchQuery);
             if (!videos || videos.length === 0) {
                 await sock.sendMessage(chatId, { text: '❌ Aucune vidéo trouvée.' }, { quoted: message });
                 return;

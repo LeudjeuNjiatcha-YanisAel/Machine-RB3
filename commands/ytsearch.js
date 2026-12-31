@@ -1,4 +1,4 @@
-const yts = require('yt-search');
+const { searchYouTube, formatSearchError } = require('../lib/youtubeSearch');
 
 function formatDuration(seconds) {
     const m = Math.floor(seconds / 60);
@@ -20,7 +20,15 @@ async function ytsearch(sock, chatId, message) {
             }, { quoted: message });
         }
 
-        const search = await yts(query);
+        let search;
+        try {
+            search = await searchYouTube(query);
+        } catch (error) {
+            console.error('❌ ytsearch error:', error.message);
+            return sock.sendMessage(chatId, {
+                text: formatSearchError(error)
+            }, { quoted: message });
+        }
         if (!search.videos.length) {
             return sock.sendMessage(chatId, {
                 text: '❌ Aucun résultat trouvé.'

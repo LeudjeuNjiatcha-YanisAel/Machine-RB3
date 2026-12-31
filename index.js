@@ -1,3 +1,4 @@
+require('./lib/dnsFallback').installDnsFallback();
 require('./settings')
 require('dotenv').config();
 const { Boom } = require('@hapi/boom')

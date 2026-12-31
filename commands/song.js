@@ -1,4 +1,4 @@
-const yts = require('yt-search');
+const { searchYouTube, formatSearchError } = require('../lib/youtubeSearch');
 const fs = require('fs');
 const path = require('path');
 const downloadAudio = require('../lib/downloadAudio');
@@ -62,7 +62,15 @@ async function songCommand(sock, chatId, message) {
         }
 
         // 🔎 Recherche YouTube
-        const search = await yts(query);
+        let search;
+        try {
+            search = await searchYouTube(query);
+        } catch (error) {
+            console.error('[song] search failed:', error.message);
+            return sock.sendMessage(chatId, {
+                text: formatSearchError(error)
+            }, { quoted: message });
+        }
         if (!search.videos?.length) {
             return sock.sendMessage(chatId, {
                 text: '❌ Aucune musique trouvée.'
@@ -74,14 +82,24 @@ async function songCommand(sock, chatId, message) {
         const cacheFile = path.join(CACHE_DIR, `${video.videoId}-${safeBitrate}.mp3`);
 
         // 📩 MESSAGE DÉTAILLÉ
-        await sock.sendMessage(chatId, {
-            image: { url: video.thumbnail },
-            caption:
-                `🎵 *${video.title}*\n` +
-                `⏱ Durée : *${formatDuration(video.seconds)}*\n` +
-                `🎧 Qualité : *${quality.label}*\n` +
-                `⬇️ Téléchargement en cours...`
-        }, { quoted: message });
+        const infoCaption =
+            `🎵 *${video.title}*\n` +
+            `⏱ Durée : *${formatDuration(video.seconds)}*\n` +
+            `🎧 Qualité : *${quality.label}*\n` +
+            `⬇️ Téléchargement en cours...`;
+        try {
+            if (video.thumbnail) {
+                await sock.sendMessage(chatId, {
+                    image: { url: video.thumbnail },
+                    caption: infoCaption
+                }, { quoted: message });
+            } else {
+                await sock.sendMessage(chatId, { text: infoCaption }, { quoted: message });
+            }
+        } catch (thumbError) {
+            console.warn('[song] thumbnail message failed:', thumbError.message);
+            await sock.sendMessage(chatId, { text: infoCaption }, { quoted: message });
+        }
 
         // Cache hit
         if (fs.existsSync(cacheFile)) {
@@ -100,7 +118,7 @@ async function songCommand(sock, chatId, message) {
         } catch (error) {
             console.error('[song] download failed:', error.message || error);
             return sock.sendMessage(chatId, {
-                text: '❌ Erreur lors du téléchargement. Réessaie avec un autre titre ou plus tard.'
+                text: `❌ Échec du téléchargement audio : ${error.message || 'Réessaie avec un autre titre ou plus tard.'}`
             }, { quoted: message });
         }
 

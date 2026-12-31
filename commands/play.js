@@ -1,4 +1,4 @@
-const yts = require('yt-search');
+const { searchYouTube, formatSearchError } = require('../lib/youtubeSearch');
 const downloadAudio = require('../lib/downloadAudio');
 require('dotenv').config();
 
@@ -21,6 +21,13 @@ function getAudioQuality(arg) {
         default:
             return { bitrate: '128k', label: '128 kbps' };
     }
+}
+
+function safeAudioFileName(title) {
+    return String(title || 'music')
+        .replace(/[^\p{L}\p{N} ._-]/gu, '')
+        .trim()
+        .slice(0, 80) + '.mp3';
 }
 
 // =======================
@@ -52,7 +59,16 @@ async function playCommand(sock, chatId, message) {
             }, { quoted: message });
         }
 
-        const search = await yts(query);
+        let search;
+        try {
+            search = await searchYouTube(query);
+        } catch (error) {
+            console.error('[music] search failed:', error.message);
+            return sock.sendMessage(chatId, {
+                text: formatSearchError(error)
+            }, { quoted: message });
+        }
+
         if (!search.videos?.length) {
             return sock.sendMessage(chatId, {
                 text: '❌ Aucune musique trouvée.'
@@ -60,26 +76,36 @@ async function playCommand(sock, chatId, message) {
         }
 
         const video = search.videos[0];
+        const caption = `🎧 *${video.title}*\n📀 Qualité : *${quality.label}*\n⏳ *Téléchargement...*`;
 
-        await sock.sendMessage(chatId, {
-            image: { url: video.thumbnail },
-            caption: `🎧 *${video.title}*\n📀 Qualité : *${quality.label}*\n⏳ *Téléchargement...*`
-        }, { quoted: message });
+        try {
+            if (video.thumbnail) {
+                await sock.sendMessage(chatId, {
+                    image: { url: video.thumbnail },
+                    caption
+                }, { quoted: message });
+            } else {
+                await sock.sendMessage(chatId, { text: caption }, { quoted: message });
+            }
+        } catch (thumbError) {
+            console.warn('[music] thumbnail message failed:', thumbError.message);
+            await sock.sendMessage(chatId, { text: caption }, { quoted: message });
+        }
 
         let audioBuffer;
         try {
             audioBuffer = await downloadAudio(video.url, quality.bitrate);
         } catch (error) {
-            console.error('[music] yt-dlp failed:', error);
+            console.error('[music] download failed:', error.message);
             return sock.sendMessage(chatId, {
-                text: '❌ Erreur lors du téléchargement. Réessaie avec un autre titre.'
+                text: `❌ Échec du téléchargement audio : ${error.message || 'Réessaie avec un autre titre ou plus tard.'}`
             }, { quoted: message });
         }
 
         await sock.sendMessage(chatId, {
             audio: audioBuffer,
             mimetype: 'audio/mpeg',
-            fileName: `${video.title}.mp3`
+            fileName: safeAudioFileName(video.title)
         }, { quoted: message });
 
     } catch (err) {

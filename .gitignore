@@ -14,3 +14,4 @@ cache/
 data/*_userGroupData.json
 data/*_messageCount.json
 *.log
+*-player-script.js
