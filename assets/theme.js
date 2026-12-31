@@ -81,8 +81,38 @@
     } catch (e) {}
   }
 
-  // No-op reveal (kept for compatibility)
-  function reveal() {}
+  let revealObserver;
+  function reveal(root) {
+    const elements = root && root.nodeType === 1 && root.matches('.reveal')
+      ? [root]
+      : (root || document).querySelectorAll('.reveal');
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+      elements.forEach((el) => el.classList.add('in-view'));
+      return;
+    }
+
+    if (!revealObserver) {
+      revealObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in-view');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -24px 0px' });
+    }
+
+    elements.forEach((el) => {
+      if (el.classList.contains('motion-ready')) return;
+      const siblings = Array.from(el.parentElement ? el.parentElement.children : [])
+        .filter((sibling) => sibling.classList.contains('reveal'));
+      const index = siblings.indexOf(el);
+      el.style.setProperty('--reveal-delay', Math.min(index, 4) * 65 + 'ms');
+      el.classList.add('motion-ready');
+      revealObserver.observe(el);
+    });
+  }
 
   const MB = {
     data: null,
@@ -101,8 +131,14 @@
       const el = document.createElement('div');
       el.className = 'toast ' + (type || 'info');
       el.textContent = message;
+      el.setAttribute('role', type === 'error' ? 'alert' : 'status');
+      el.setAttribute('aria-live', type === 'error' ? 'assertive' : 'polite');
       stack.appendChild(el);
-      setTimeout(() => { el.remove(); }, duration || 3500);
+      setTimeout(() => {
+        el.classList.add('is-leaving');
+        el.addEventListener('transitionend', () => el.remove(), { once: true });
+        setTimeout(() => el.remove(), 250);
+      }, duration || 3500);
       return el;
     },
 
@@ -122,12 +158,7 @@
   window.MB = MB;
 
   document.addEventListener('DOMContentLoaded', () => {
-    // Ensure nothing is hidden by old motion classes
-    document.querySelectorAll('.motion-ready, .reveal').forEach((el) => {
-      el.classList.add('in-view');
-      el.style.opacity = '';
-      el.style.transform = '';
-    });
+    reveal(document);
     icons();
     if ($('[data-status]')) MB.watchStatus();
     // Re-render icons once after fonts/icons settle
