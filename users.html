@@ -12,63 +12,52 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/theme.css">
 <script src="https://unpkg.com/lucide@latest"></script>
-<style>
-.users-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:6px 0 20px}
-.users-head .sub{color:var(--text-dim);font-size:14px;line-height:1.7}
-.users-stats{display:flex;gap:10px;flex-wrap:wrap}
-.mini-stat{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:14px;background:rgba(15,28,53,.65);border:1px solid rgba(96,165,250,.16);color:#bfdbfe;font-size:13px;font-weight:600}
-.mini-stat i,.mini-stat svg{width:16px;height:16px;color:#60a5fa}
-.mini-stat b{color:#eff6ff}
-.user-card{transition:transform .3s var(--ease), border-color .3s, box-shadow .3s, opacity .75s var(--ease)}
-.user-card:hover{transform:translateY(-4px)}
-.user-index{font-family:'JetBrains Mono',monospace;font-size:11px;color:#60a5fa;background:rgba(59,130,246,.12);border:1px solid rgba(96,165,250,.16);padding:5px 8px;border-radius:8px;margin-right:4px}
-</style>
 </head>
 <body>
 <main class="panel narrow">
 
-<header class="topbar">
+  <header class="topbar">
     <div class="topbar-left">
-        <a class="back-link" href="/admin"><i data-lucide="arrow-left"></i> Retour</a>
-        <a class="brand" href="/"><span class="brand-mark"><i data-lucide="bot"></i></span>MACHINE <b>VB3</b></a>
+      <a class="back-link" href="/admin"><i data-lucide="arrow-left"></i> Retour</a>
+      <a class="brand" href="/"><span class="brand-mark"><i data-lucide="bot"></i></span>MACHINE <b>VB3</b></a>
     </div>
     <span class="status-badge offline" data-status="offline"><span class="status-dot"></span><span data-status-text>Hors ligne</span></span>
-</header>
+  </header>
 
-<section class="hero reveal" style="padding-bottom:10px;">
+  <section class="hero-sm reveal">
     <div class="logo-icon sm"><i data-lucide="users"></i></div>
     <h1>Utilisateurs connectés</h1>
-    <p class="subtitle">Gérez les sessions WhatsApp actives sur MACHINE VB3.</p>
-</section>
+    <p class="lead">Gérez les sessions WhatsApp actives sur MACHINE VB3. Vous pouvez voir les numéros appairés et déconnecter une session.</p>
+  </section>
 
-<div class="users-head reveal d1">
-    <p class="sub">Chaque utilisateur correspond à un numéro WhatsApp appairé au bot.</p>
+  <div class="users-head reveal">
+    <p class="sub">Chaque slot représente un numéro WhatsApp pouvant être connecté au bot.</p>
     <div class="users-stats">
-        <div class="mini-stat"><i data-lucide="wifi"></i> <b data-users>0</b>&nbsp;/&nbsp;<span data-max>4</span>&nbsp;actifs</div>
-        <div class="mini-stat"><i data-lucide="shield"></i> Slots limités</div>
+      <div class="mini-stat"><i data-lucide="wifi"></i> <b data-users>0</b>&nbsp;/&nbsp;<span data-max>4</span>&nbsp;actifs</div>
+      <div class="mini-stat"><i data-lucide="shield-check"></i> Gestion des sessions</div>
     </div>
-</div>
+  </div>
 
-<div id="usersContainer" class="reveal d2"></div>
+  <div id="usersContainer" class="reveal"></div>
 
-<footer class="footer">
+  <footer class="footer">
     <i data-lucide="copyright"></i>
-    <span><b>MACHINE VB3</b> — Bot IA WhatsApp de nouvelle génération · 2026</span>
-</footer>
+    <span><b>MACHINE VB3</b> — Gestion des utilisateurs · 2026</span>
+  </footer>
 
 </main>
 
 <!-- Confirmation -->
 <div id="confirmBox" class="modal-overlay">
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
-        <div class="modal-icon"><i data-lucide="alert-triangle"></i></div>
-        <h3 id="confirmTitle">Confirmer la déconnexion</h3>
-        <p id="confirmText"></p>
-        <div class="modal-actions">
-            <button type="button" class="btn btn-danger" onclick="confirmDisconnect()"><i data-lucide="unplug"></i> Déconnecter</button>
-            <button type="button" class="btn btn-ghost" onclick="closeConfirm()">Annuler</button>
-        </div>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-icon"><i data-lucide="alert-triangle"></i></div>
+    <h3 id="confirmTitle">Confirmer la déconnexion</h3>
+    <p id="confirmText"></p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-danger" onclick="confirmDisconnect()"><i data-lucide="unplug"></i> Déconnecter</button>
+      <button type="button" class="btn btn-ghost" onclick="closeConfirm()">Annuler</button>
     </div>
+  </div>
 </div>
 
 <script src="/assets/theme.js"></script>
@@ -78,103 +67,103 @@ let selectedNumber = null;
 let lastHTML = '';
 
 function renderUsers(data){
-    const container = document.getElementById('usersContainer');
-    const list = Array.isArray(data.list) ? data.list : [];
-    const max = data.max || MAX_FALLBACK;
-    let html = '';
+  const container = document.getElementById('usersContainer');
+  const list = Array.isArray(data.list) ? data.list : [];
+  const max = data.max || MAX_FALLBACK;
+  let html = '';
 
-    for(let i = 0; i < max; i++){
-        const user = list[i];
+  for(let i = 0; i < max; i++){
+    const user = list[i];
 
-        if(user){
-            html += `
-            <div class="user-card">
-                <div class="user-info">
-                    <div class="user-avatar"><i data-lucide="user"></i></div>
-                    <div class="user-details">
-                        <h3><span class="user-index">#${i + 1}</span> Utilisateur connecté</h3>
-                        <p>Numéro : <b style="color:#e2e8f0">${MB.escapeHtml(user.number)}</b></p>
-                        <p class="prefix">Préfixe : ${MB.escapeHtml(user.prefix || '*')}</p>
-                    </div>
-                </div>
-                <button type="button" class="btn-mini" onclick="askDisconnect('${MB.escapeHtml(user.number)}')">
-                    <i data-lucide="unplug"></i> Déconnecter
-                </button>
-            </div>`;
-        }else{
-            html += `
-            <div class="user-card" style="opacity:.6;">
-                <div class="user-info">
-                    <div class="user-avatar empty"><i data-lucide="user-plus"></i></div>
-                    <div class="user-details">
-                        <h3><span class="user-index">#${i + 1}</span> Slot disponible</h3>
-                        <p>Aucun utilisateur connecté sur ce slot.</p>
-                    </div>
-                </div>
-                <a href="/pair" class="btn-mini" style="text-decoration:none;border-color:rgba(96,165,250,.28);color:#93c5fd;">
-                    <i data-lucide="plus"></i> Connecter
-                </a>
-            </div>`;
-        }
+    if(user){
+      html += `
+      <div class="user-card">
+        <div class="user-info">
+          <div class="user-avatar"><i data-lucide="user"></i></div>
+          <div class="user-details">
+            <h3><span class="user-index">#${i + 1}</span> Utilisateur connecté</h3>
+            <p>Numéro : <b style="color:#eaf2ff">${MB.escapeHtml(user.number)}</b></p>
+            <p class="prefix">Préfixe : ${MB.escapeHtml(user.prefix || '*')}</p>
+          </div>
+        </div>
+        <button type="button" class="btn-mini" onclick="askDisconnect('${MB.escapeHtml(user.number)}')">
+          <i data-lucide="unplug"></i> Déconnecter
+        </button>
+      </div>`;
+    }else{
+      html += `
+      <div class="user-card" style="opacity:.72;">
+        <div class="user-info">
+          <div class="user-avatar empty"><i data-lucide="user-plus"></i></div>
+          <div class="user-details">
+            <h3><span class="user-index">#${i + 1}</span> Slot disponible</h3>
+            <p>Aucun utilisateur connecté sur ce slot.</p>
+          </div>
+        </div>
+        <a href="/pair" class="btn-mini" style="text-decoration:none;background:rgba(59,130,246,.10);border-color:rgba(96,165,250,.2);color:#bfdbfe;">
+          <i data-lucide="plus"></i> Connecter
+        </a>
+      </div>`;
     }
+  }
 
-    if(list.length === 0 && max === 0){
-        html = `
-        <div class="empty-state">
-            <i data-lucide="user-x"></i>
-            <p>Aucun bot connecté pour le moment</p>
-            <small>Appairez un numéro depuis la page d'accueil.</small>
-        </div>`;
-    }
+  if(list.length === 0 && max === 0){
+    html = `
+    <div class="empty-state">
+      <i data-lucide="user-x"></i>
+      <p>Aucun bot connecté pour le moment</p>
+      <small>Appairez un numéro depuis la page d'accueil.</small>
+    </div>`;
+  }
 
-    if(html === lastHTML) return;
-    lastHTML = html;
-    container.innerHTML = html;
-    MB.icons();
-    if (window.MB && MB.reveal) MB.reveal(container);
+  if(html === lastHTML) return;
+  lastHTML = html;
+  container.innerHTML = html;
+  MB.icons();
+  if (window.MB && typeof MB.reveal === 'function') MB.reveal(container);
 }
 
 function askDisconnect(number){
-    selectedNumber = number;
-    document.getElementById('confirmText').textContent =
-        'Voulez-vous vraiment déconnecter le numéro ' + number + ' ? La session sera supprimée.';
-    document.getElementById('confirmBox').classList.add('open');
-    MB.icons();
+  selectedNumber = number;
+  document.getElementById('confirmText').textContent =
+    'Voulez-vous vraiment déconnecter le numéro ' + number + ' ? La session sera supprimée du bot.';
+  document.getElementById('confirmBox').classList.add('open');
+  MB.icons();
 }
 
 function closeConfirm(){
-    document.getElementById('confirmBox').classList.remove('open');
-    selectedNumber = null;
+  document.getElementById('confirmBox').classList.remove('open');
+  selectedNumber = null;
 }
 
 async function confirmDisconnect(){
-    if(!selectedNumber) return;
-    const number = selectedNumber;
-    closeConfirm();
+  if(!selectedNumber) return;
+  const number = selectedNumber;
+  closeConfirm();
 
-    try{
-        const res = await fetch('/disconnect', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({number})
-        });
-        const data = await res.json();
+  try{
+    const res = await fetch('/disconnect', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({number})
+    });
+    const data = await res.json();
 
-        if(data.success){
-            MB.toast('Utilisateur déconnecté', 'success');
-            lastHTML = '';
-            MB.status();
-        }else{
-            MB.toast(data.message || 'Déconnexion impossible', 'error');
-        }
-    }catch(e){
-        MB.toast('Serveur injoignable', 'error');
+    if(data.success){
+      MB.toast('Utilisateur déconnecté', 'success');
+      lastHTML = '';
+      MB.status();
+    }else{
+      MB.toast(data.message || 'Déconnexion impossible', 'error');
     }
+  }catch(e){
+    MB.toast('Serveur injoignable', 'error');
+  }
 }
 
 document.addEventListener('mb:status', (e) => renderUsers(e.detail));
 document.getElementById('confirmBox').addEventListener('click', (e) => {
-    if(e.target.id === 'confirmBox') closeConfirm();
+  if(e.target.id === 'confirmBox') closeConfirm();
 });
 </script>
 </body>

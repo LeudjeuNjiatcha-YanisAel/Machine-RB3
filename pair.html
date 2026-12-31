@@ -4,119 +4,100 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0a1628">
-<title>MACHINE VB3 | Code d'appairage</title>
-<meta name="description" content="Connectez votre numéro WhatsApp à MACHINE VB3 avec un code d'appairage.">
+<title>MACHINE VB3 | Connexion par code</title>
+<meta name="description" content="Connectez votre WhatsApp à MACHINE VB3 avec un code d'appairage.">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/theme.css">
 <script src="https://unpkg.com/lucide@latest"></script>
-<style>
-.pair-layout{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;margin-top:10px}
-.glass-card{padding:24px;border-radius:24px;background:linear-gradient(180deg,rgba(17,30,56,.72),rgba(10,18,34,.78));border:1px solid rgba(96,165,250,.18);box-shadow:0 16px 40px rgba(0,0,0,.22)}
-.card-kicker{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;color:#93c5fd;margin-bottom:14px}
-.card-kicker i,.card-kicker svg{width:14px;height:14px}
-.card-title{font-size:24px;color:#eff6ff;letter-spacing:-.8px;margin-bottom:8px;font-weight:800}
-.card-desc{color:var(--text-dim);font-size:14px;line-height:1.75;margin-bottom:20px}
-.steps-mini{display:flex;flex-direction:column;gap:12px;margin-top:18px}
-.step-mini{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid rgba(96,165,250,.10)}
-.step-mini:last-child{border-bottom:none;padding-bottom:0}
-.step-mini .n{width:28px;height:28px;border-radius:9px;background:rgba(59,130,246,.16);border:1px solid rgba(96,165,250,.2);display:flex;align-items:center;justify-content:center;color:#93c5fd;font-size:11px;font-weight:800;flex-shrink:0}
-.step-mini p{font-size:13px;color:var(--text-dim);line-height:1.65}
-.step-mini b{color:#e2e8f0}
-.field-label{display:block;font-size:12px;font-weight:700;color:#bfdbfe;margin-bottom:8px;letter-spacing:.3px}
-.input-wrap{position:relative}
-.input-wrap .input{padding-left:46px}
-.input-icon{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:#60a5fa;display:flex;align-items:center;pointer-events:none}
-.input-icon i,.input-icon svg{width:18px;height:18px}
-.code-box{min-height:110px;display:flex;align-items:center;justify-content:center;flex-direction:column}
-.code-placeholder{color:var(--muted);font-size:13px;text-align:center;line-height:1.7}
-.code-placeholder i,.code-placeholder svg{width:28px;height:28px;margin:0 auto 10px;display:block;color:#60a5fa;opacity:.7}
-@media (max-width:860px){.pair-layout{grid-template-columns:1fr}}
-</style>
 </head>
 <body>
-<main class="panel">
+<main class="panel narrow">
 
-<header class="topbar">
+  <header class="topbar">
     <div class="topbar-left">
-        <a class="back-link" href="/"><i data-lucide="arrow-left"></i> Retour</a>
-        <a class="brand" href="/"><span class="brand-mark"><i data-lucide="bot"></i></span>MACHINE <b>VB3</b></a>
+      <a class="back-link" href="/"><i data-lucide="arrow-left"></i> Retour</a>
+      <a class="brand" href="/"><span class="brand-mark"><i data-lucide="bot"></i></span>MACHINE <b>VB3</b></a>
     </div>
     <span class="status-badge offline" data-status="offline"><span class="status-dot"></span><span data-status-text>Hors ligne</span></span>
-</header>
+  </header>
 
-<section class="hero reveal" style="padding-bottom:10px;">
+  <section class="hero-sm reveal">
     <div class="logo-icon sm"><i data-lucide="key-round"></i></div>
-    <h1>Associer votre WhatsApp</h1>
-    <p class="subtitle">Générez un code d'appairage et connectez votre numéro à MACHINE VB3 en quelques secondes.</p>
-</section>
+    <h1>Connexion par code d’appairage</h1>
+    <p class="lead">Entrez votre numéro WhatsApp, générez un code, puis validez la connexion depuis l’application WhatsApp sur votre téléphone.</p>
+  </section>
 
-<div class="pair-layout">
-    <div class="glass-card reveal d1">
-        <div class="card-kicker"><i data-lucide="smartphone"></i> Connexion par code</div>
-        <h2 class="card-title">Votre numéro</h2>
-        <p class="card-desc">Entrez votre numéro au format international (sans +). Vous recevrez un code à saisir dans WhatsApp.</p>
+  <section class="page-grid">
+    <div class="glass-card reveal">
+      <div class="card-kicker"><i data-lucide="smartphone"></i> Étape principale</div>
+      <h2 class="card-title">Associer un numéro</h2>
+      <p class="card-desc">Format international sans le signe <b style="color:#eaf2ff">+</b>. Exemple : <span style="font-family:'JetBrains Mono',monospace;color:#93c5fd">2376xxxxxxxx</span></p>
 
-        <label class="field-label" for="number">Numéro WhatsApp</label>
-        <div class="input-wrap">
-            <span class="input-icon"><i data-lucide="phone"></i></span>
-            <input class="input" id="number" type="tel" inputmode="numeric" autocomplete="tel" placeholder="Ex: 2376xxxxxxxx">
+      <label class="field-label" for="number">Numéro WhatsApp</label>
+      <div class="input-wrap">
+        <span class="input-icon"><i data-lucide="phone"></i></span>
+        <input class="input" id="number" type="tel" inputmode="numeric" autocomplete="tel" placeholder="Ex: 2376xxxxxxxx">
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="connectBtn" onclick="connectBot()">
+          <i data-lucide="plug"></i> Générer le code
+        </button>
+        <button type="button" class="btn btn-danger" onclick="disconnectBot()">
+          <i data-lucide="unplug"></i> Déconnecter
+        </button>
+      </div>
+
+      <div class="code-box" id="pairCode">
+        <div class="code-placeholder">
+          <i data-lucide="ticket"></i>
+          Le code d’appairage apparaîtra ici après la génération.
         </div>
-
-        <div class="buttons" style="margin-top:18px;">
-            <button type="button" class="btn btn-primary" id="connectBtn" onclick="connectBot()">
-                <i data-lucide="plug"></i> Générer le code
-            </button>
-            <button type="button" class="btn btn-danger" onclick="disconnectBot()">
-                <i data-lucide="unplug"></i> Déconnecter
-            </button>
-        </div>
-
-        <div class="code-box" id="pairCode">
-            <div class="code-placeholder">
-                <i data-lucide="ticket"></i>
-                Le code d'appairage s'affichera ici.
-            </div>
-        </div>
+      </div>
     </div>
 
-    <div class="glass-card reveal d2">
-        <div class="card-kicker"><i data-lucide="list-checks"></i> Comment faire</div>
-        <h2 class="card-title">3 étapes simples</h2>
-        <p class="card-desc">Suivez ces étapes sur le téléphone qui possède le numéro WhatsApp.</p>
+    <div class="glass-card reveal">
+      <div class="card-kicker"><i data-lucide="list-checks"></i> Instructions</div>
+      <h2 class="card-title">Comment connecter</h2>
+      <p class="card-desc">Suivez ces étapes sur le téléphone qui possède le numéro WhatsApp à connecter.</p>
 
-        <div class="steps-mini">
-            <div class="step-mini">
-                <div class="n">01</div>
-                <p><b>Entrez votre numéro</b><br>Indiquez le numéro WhatsApp avec l'indicatif pays (ex: 237…).</p>
-            </div>
-            <div class="step-mini">
-                <div class="n">02</div>
-                <p><b>Générez le code</b><br>Cliquez sur « Générer le code » et attendez l'affichage du code.</p>
-            </div>
-            <div class="step-mini">
-                <div class="n">03</div>
-                <p><b>Validez dans WhatsApp</b><br>Ouvrez WhatsApp → Appareils connectés → Connecter un appareil → <b>Connecter avec un numéro</b>.</p>
-            </div>
+      <div class="steps-mini">
+        <div class="step-mini">
+          <div class="n">01</div>
+          <p><b>Saisissez le numéro</b><br>Entrez le numéro complet avec l’indicatif pays.</p>
         </div>
+        <div class="step-mini">
+          <div class="n">02</div>
+          <p><b>Générez le code</b><br>Cliquez sur “Générer le code” et patientez quelques instants.</p>
+        </div>
+        <div class="step-mini">
+          <div class="n">03</div>
+          <p><b>Validez dans WhatsApp</b><br>WhatsApp → <b>Appareils connectés</b> → <b>Connecter un appareil</b> → <b>Connecter avec un numéro de téléphone</b>.</p>
+        </div>
+      </div>
 
-        <div style="margin-top:22px;padding:14px 16px;border-radius:14px;background:rgba(59,130,246,.08);border:1px solid rgba(96,165,250,.14);color:#bfdbfe;font-size:12.5px;line-height:1.7;">
-            <b style="color:#dbeafe;">Astuce :</b> si le code expire, relancez simplement la génération.
-        </div>
+      <div class="note">
+        <b>Astuce :</b> si le code expire ou échoue, relancez la génération. Vous pouvez aussi utiliser la <a href="/qr">connexion QR</a>.
+      </div>
     </div>
-</div>
+  </section>
 
-<div class="console-wrapper reveal d3">
-    <div class="console-header"><i data-lucide="activity"></i> Activité en direct <span class="console-dot"></span></div>
+  <section class="console-wrapper reveal">
+    <div class="console-header">
+      <i data-lucide="activity"></i>
+      Activité en direct
+      <span class="console-dot"></span>
+    </div>
     <div class="console" id="console"></div>
-</div>
+  </section>
 
-<footer class="footer">
+  <footer class="footer">
     <i data-lucide="copyright"></i>
-    <span><b>MACHINE VB3</b> — Bot IA WhatsApp de nouvelle génération · 2026</span>
-</footer>
+    <span><b>MACHINE VB3</b> — Connexion WhatsApp sécurisée · 2026</span>
+  </footer>
 
 </main>
 
@@ -125,63 +106,63 @@
 MB.watchLogs('/logs', 'console');
 
 async function connectBot(){
-    const number = document.getElementById('number').value.replace(/[^0-9]/g, '');
-    const btn = document.getElementById('connectBtn');
-    if(!number){ MB.toast('Entrez votre numéro de téléphone', 'error'); return; }
+  const number = document.getElementById('number').value.replace(/[^0-9]/g, '');
+  const btn = document.getElementById('connectBtn');
+  if(!number){ MB.toast('Entrez votre numéro de téléphone', 'error'); return; }
 
-    btn.disabled = true;
-    btn.innerHTML = '<i data-lucide="loader-2" style="animation:spinSlow 1s linear infinite"></i> Génération...';
-    MB.icons();
-    MB.toast('Génération du code en cours…', 'info');
+  btn.disabled = true;
+  btn.innerHTML = '<i data-lucide="loader-2" style="animation:spin 1s linear infinite"></i> Génération...';
+  MB.icons();
+  MB.toast('Génération du code en cours…', 'info');
 
-    try{
-        const res = await fetch('/connect', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({number})
-        });
-        const data = await res.json();
+  try{
+    const res = await fetch('/connect', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({number})
+    });
+    const data = await res.json();
 
-        if(data.code){
-            document.getElementById('pairCode').innerHTML =
-                '<div class="code-placeholder" style="margin-bottom:8px;"><span style="color:#93c5fd;font-size:12px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;">Votre code d\'appairage</span></div>' +
-                '<div class="code-value">' + MB.escapeHtml(data.code) + '</div>' +
-                '<div class="code-meta">Préfixe utilisateur : <b style="color:#dbeafe">' + MB.escapeHtml(data.prefix || '*') + '</b></div>';
-            MB.toast("Code d'association généré", 'success');
-        }else{
-            MB.toast(data.message || 'Erreur de connexion', 'error');
-        }
-    }catch(e){
-        MB.toast('Serveur injoignable', 'error');
-    }finally{
-        btn.disabled = false;
-        btn.innerHTML = '<i data-lucide="plug"></i> Générer le code';
-        MB.icons();
+    if(data.code){
+      document.getElementById('pairCode').innerHTML =
+        '<div class="code-placeholder" style="margin-bottom:4px;color:#93c5fd;font-weight:700;letter-spacing:.5px;text-transform:uppercase;font-size:11px;">Votre code d’appairage</div>' +
+        '<div class="code-value">' + MB.escapeHtml(data.code) + '</div>' +
+        '<div class="code-meta">Préfixe utilisateur : <b style="color:#eaf2ff">' + MB.escapeHtml(data.prefix || '*') + '</b></div>';
+      MB.toast("Code d'association généré", 'success');
+    }else{
+      MB.toast(data.message || 'Erreur de connexion', 'error');
     }
+  }catch(e){
+    MB.toast('Serveur injoignable', 'error');
+  }finally{
+    btn.disabled = false;
+    btn.innerHTML = '<i data-lucide="plug"></i> Générer le code';
+    MB.icons();
+  }
 }
 
 async function disconnectBot(){
-    const number = document.getElementById('number').value.replace(/[^0-9]/g, '');
-    if(!number){ MB.toast('Entrez votre numéro', 'error'); return; }
+  const number = document.getElementById('number').value.replace(/[^0-9]/g, '');
+  if(!number){ MB.toast('Entrez votre numéro', 'error'); return; }
 
-    try{
-        const res = await fetch('/disconnect', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({number})
-        });
-        const data = await res.json();
+  try{
+    const res = await fetch('/disconnect', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({number})
+    });
+    const data = await res.json();
 
-        if(data.success){
-            document.getElementById('pairCode').innerHTML = '<div class="code-placeholder"><i data-lucide="ticket"></i>Le code d\'appairage s\'affichera ici.</div>';
-            MB.icons();
-            MB.toast('Bot déconnecté : ' + number, 'success');
-        }else{
-            MB.toast(data.message || 'Échec de la déconnexion', 'warning');
-        }
-    }catch(e){
-        MB.toast('Serveur injoignable', 'error');
+    if(data.success){
+      document.getElementById('pairCode').innerHTML = '<div class="code-placeholder"><i data-lucide="ticket"></i>Le code d’appairage apparaîtra ici après la génération.</div>';
+      MB.icons();
+      MB.toast('Bot déconnecté : ' + number, 'success');
+    }else{
+      MB.toast(data.message || 'Échec de la déconnexion', 'warning');
     }
+  }catch(e){
+    MB.toast('Serveur injoignable', 'error');
+  }
 }
 </script>
 </body>

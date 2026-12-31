@@ -5,282 +5,276 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0a1628">
 <title>MACHINE VB3 | Bot WhatsApp IA</title>
-<meta name="description" content="MACHINE VB3 — Bot WhatsApp intelligent : IA, téléchargements média, modération et automatisation.">
-<meta property="og:title" content="MACHINE VB3 | Bot WhatsApp IA">
-<meta property="og:description" content="Bot WhatsApp nouvelle génération propulsé par l'IA. Automatisation, modération et outils média.">
-<meta property="og:type" content="website">
+<meta name="description" content="MACHINE VB3 est un bot WhatsApp professionnel : IA, téléchargements, modération, automatisation et gestion multi-sessions.">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/theme.css">
 <script src="https://unpkg.com/lucide@latest"></script>
-<style>
-/* Page-specific motion/layout */
-.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:center;margin:18px 0 10px}
-.hero-copy{text-align:left}
-.hero-copy .eyebrow{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;border:1px solid rgba(96,165,250,.28);background:rgba(59,130,246,.10);color:#bfdbfe;font-size:12px;font-weight:700;letter-spacing:.5px;margin-bottom:18px}
-.hero-copy .eyebrow .pulse{width:7px;height:7px;border-radius:50%;background:#60a5fa;box-shadow:0 0 0 6px rgba(96,165,250,.12);animation:pulseDot 1.8s infinite}
-.hero-copy h1{font-size:clamp(2.2rem,5.4vw,3.8rem);line-height:1.02;letter-spacing:-2px;margin-bottom:16px;background:linear-gradient(135deg,#eff6ff 0%,#bfdbfe 35%,#60a5fa 70%,#dbeafe 100%);background-size:220% auto;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:gradientMove 8s ease infinite}
-.hero-copy .lead{font-size:16px;line-height:1.8;color:var(--text-dim);max-width:600px}
-.hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
-.hero-metrics{display:flex;gap:18px;flex-wrap:wrap;margin-top:26px}
-.metric{padding:10px 0;min-width:110px}
-.metric .value{font-size:28px;font-weight:800;color:#eff6ff;letter-spacing:-1px;line-height:1}
-.metric .value span{color:#60a5fa}
-.metric .label{margin-top:6px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;font-weight:600}
-
-.hero-visual{position:relative;min-height:340px;display:flex;align-items:center;justify-content:center}
-.orb{position:absolute;border-radius:50%;filter:blur(2px);pointer-events:none}
-.orb-a{width:280px;height:280px;background:radial-gradient(circle at 35% 35%, rgba(147,197,253,.45), rgba(37,99,235,.18) 45%, rgba(37,99,235,0) 72%);top:8%;right:8%;animation:floaty 7s ease-in-out infinite}
-.orb-b{width:180px;height:180px;background:radial-gradient(circle at 35% 35%, rgba(96,165,250,.35), rgba(29,78,216,.10) 50%, rgba(29,78,216,0) 75%);bottom:8%;left:6%;animation:floaty 9s ease-in-out infinite reverse}
-.bot-card{
-  position:relative;width:min(100%,380px);padding:26px;border-radius:28px;
-  background:linear-gradient(180deg,rgba(17,30,56,.88),rgba(10,18,34,.92));
-  border:1px solid rgba(96,165,250,.28);
-  box-shadow:0 24px 70px rgba(0,0,0,.45), 0 0 0 1px rgba(147,197,253,.06) inset;
-  backdrop-filter:blur(14px);overflow:hidden;
-  transform:perspective(1000px) rotateY(-6deg) rotateX(3deg);
-  transition:transform .6s var(--ease), box-shadow .6s var(--ease);
-}
-.bot-card:hover{transform:perspective(1000px) rotateY(-2deg) rotateX(1deg) translateY(-6px);box-shadow:0 30px 90px rgba(0,0,0,.52),0 0 0 1px rgba(147,197,253,.10) inset}
-.bot-card::before{content:"";position:absolute;top:-40%;right:-20%;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle, rgba(96,165,250,.28), transparent 68%);pointer-events:none}
-.bot-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
-.bot-card-id{display:flex;align-items:center;gap:12px}
-.bot-avatar{width:48px;height:48px;border-radius:16px;background:linear-gradient(145deg,#3b82f6,#1d4ed8);display:flex;align-items:center;justify-content:center;color:#eff6ff;box-shadow:0 10px 24px rgba(37,99,235,.35)}
-.bot-avatar i,.bot-avatar svg{width:24px;height:24px}
-.bot-card-id h3{font-size:15px;font-weight:750;color:#eff6ff;margin-bottom:2px}
-.bot-card-id p{font-size:12px;color:var(--muted)}
-.live-dot{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border-radius:999px;background:rgba(52,211,153,.10);border:1px solid rgba(52,211,153,.22);color:#6ee7b7;font-size:11px;font-weight:700}
-.live-dot span{width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 0 4px rgba(52,211,153,.12);animation:pulseDot 1.8s infinite}
-.chat-lines{display:flex;flex-direction:column;gap:10px}
-.chat-line{max-width:88%;padding:11px 13px;border-radius:14px;font-size:12.5px;line-height:1.55;animation:fadeUp .7s var(--ease) both}
-.chat-line.user{align-self:flex-end;background:rgba(59,130,246,.22);border:1px solid rgba(96,165,250,.22);color:#dbeafe;border-bottom-right-radius:6px;animation-delay:.15s}
-.chat-line.bot{align-self:flex-start;background:rgba(15,23,42,.75);border:1px solid rgba(148,163,184,.14);color:#cbd5e1;border-bottom-left-radius:6px;animation-delay:.35s}
-.chat-line.bot b{color:#93c5fd}
-.chat-line.typing{display:inline-flex;gap:5px;align-items:center;width:fit-content;animation-delay:.55s}
-.chat-line.typing i{width:6px;height:6px;border-radius:50%;background:#60a5fa;opacity:.5;animation:typing 1.2s infinite}
-.chat-line.typing i:nth-child(2){animation-delay:.15s}.chat-line.typing i:nth-child(3){animation-delay:.3s}
-@keyframes typing{0%,80%,100%{transform:translateY(0);opacity:.35}40%{transform:translateY(-4px);opacity:1}}
-
-.marquee-wrap{margin:10px 0 0;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
-.marquee{display:flex;gap:10px;width:max-content;animation:marquee 28s linear infinite;padding:6px 0}
-.marquee:hover{animation-play-state:paused}
-.marquee-chip{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;background:rgba(15,28,53,.7);border:1px solid rgba(96,165,250,.16);color:#bfdbfe;font-size:12px;font-weight:600;white-space:nowrap}
-.marquee-chip .ic{color:#60a5fa;font-family:'JetBrains Mono',monospace;font-size:11px}
-@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-
-.workflow{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:10px}
-.step{padding:22px;border-radius:20px;background:rgba(11,21,40,.55);border:1px solid rgba(96,165,250,.14);position:relative;overflow:hidden;transition:transform .35s var(--ease), border-color .3s, box-shadow .35s}
-.step:hover{transform:translateY(-6px);border-color:rgba(96,165,250,.32);box-shadow:0 18px 40px rgba(2,8,23,.35)}
-.step-num{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:10px;background:rgba(59,130,246,.16);border:1px solid rgba(96,165,250,.22);color:#93c5fd;font-size:12px;font-weight:800;margin-bottom:14px}
-.step h3{font-size:16px;color:#eff6ff;margin-bottom:6px;font-weight:700}
-.step p{font-size:13px;color:var(--text-dim);line-height:1.7}
-
-.cta-band{margin-top:28px;padding:26px 28px;border-radius:24px;background:linear-gradient(135deg,rgba(37,99,235,.22),rgba(14,165,233,.10) 50%,rgba(15,23,42,.2));border:1px solid rgba(96,165,250,.22);display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
-.cta-band h3{font-size:22px;color:#eff6ff;letter-spacing:-.5px;margin-bottom:4px}
-.cta-band p{color:var(--text-dim);font-size:14px}
-.cta-band .actions{margin:0}
-
-@media (max-width:980px){.hero-grid{grid-template-columns:1fr;gap:10px}.hero-copy{text-align:center}.hero-copy .lead{margin:0 auto}.hero-actions,.hero-metrics{justify-content:center}.hero-visual{min-height:300px;margin-top:10px}.bot-card{transform:none}.bot-card:hover{transform:translateY(-4px)}}
-@media (max-width:720px){.workflow{grid-template-columns:1fr}.cta-band{flex-direction:column;text-align:center}.cta-band .actions{justify-content:center}.hero-metrics{gap:10px}.metric{min-width:90px}}
-</style>
 </head>
 <body>
 <main class="panel">
 
-<header class="topbar">
+  <header class="topbar">
     <a class="brand" href="/">
-        <span class="brand-mark"><i data-lucide="bot"></i></span>
-        MACHINE <b>VB3</b>
+      <span class="brand-mark"><i data-lucide="bot"></i></span>
+      MACHINE <b>VB3</b>
     </a>
     <div class="topbar-right">
-        <span class="chip"><i data-lucide="users"></i><b data-users>0</b>&nbsp;/&nbsp;<span data-max>4</span>&nbsp;connectés</span>
-        <span class="status-badge offline" data-status="offline">
-            <span class="status-dot"></span>
-            <span data-status-text>Hors ligne</span>
-        </span>
+      <span class="chip"><i data-lucide="users"></i><b data-users>0</b>&nbsp;/&nbsp;<span data-max>4</span>&nbsp;connectés</span>
+      <span class="status-badge offline" data-status="offline">
+        <span class="status-dot"></span>
+        <span data-status-text>Hors ligne</span>
+      </span>
     </div>
-</header>
+  </header>
 
-<section class="hero-grid">
+  <section class="hero hero-grid">
     <div class="hero-copy reveal">
-        <div class="eyebrow"><span class="pulse"></span> BOT WHATSAPP IA · NOUVELLE GÉNÉRATION</div>
-        <h1>Votre WhatsApp,<br>en mode intelligent.</h1>
-        <p class="lead">MACHINE VB3 automatise vos discussions, télécharge vos médias, modère vos groupes et répond avec l'IA — le tout depuis WhatsApp.</p>
-        <div class="hero-actions">
-            <a href="/pair" class="btn btn-primary"><i data-lucide="link"></i> Associer avec un code</a>
-            <a href="/qr" class="btn btn-cyan"><i data-lucide="scan"></i> Scanner QR Code</a>
-            <button type="button" onclick="openAdmin()" class="btn btn-ghost"><i data-lucide="shield"></i> Administration</button>
-        </div>
-        <div class="hero-metrics">
-            <div class="metric"><div class="value"><span data-users>0</span><span>/</span><span data-max>4</span></div><div class="label">Sessions actives</div></div>
-            <div class="metric"><div class="value">IA<span>+</span></div><div class="label">Modèles intégrés</div></div>
-            <div class="metric"><div class="value">24<span>/</span>7</div><div class="label">Automatisation</div></div>
-        </div>
+      <div class="eyebrow"><span class="dot"></span> Plateforme WhatsApp IA • Multi-sessions • Automatisation</div>
+      <h1>Le bot WhatsApp <span class="grad">professionnel</span> pour gérer, répondre et automatiser.</h1>
+      <p class="lead">
+        MACHINE VB3 centralise l’IA, les téléchargements média, la modération de groupe et les outils utiles dans une seule expérience WhatsApp rapide et fiable.
+        Conçu pour un usage réel : simple à connecter, puissant au quotidien.
+      </p>
+
+      <div class="hero-actions">
+        <a href="/pair" class="btn btn-primary"><i data-lucide="key-round"></i> Connecter avec un code</a>
+        <a href="/qr" class="btn btn-secondary"><i data-lucide="qr-code"></i> Scanner un QR Code</a>
+        <button type="button" class="btn btn-ghost" onclick="openAdmin()"><i data-lucide="shield"></i> Administration</button>
+      </div>
+
+      <div class="hero-points">
+        <span class="hero-point"><i data-lucide="check-circle-2"></i>Connexion rapide</span>
+        <span class="hero-point"><i data-lucide="check-circle-2"></i>Commandes IA & médias</span>
+        <span class="hero-point"><i data-lucide="check-circle-2"></i>Gestion de groupe</span>
+      </div>
     </div>
 
-    <div class="hero-visual reveal d2">
-        <div class="orb orb-a"></div>
-        <div class="orb orb-b"></div>
-        <div class="bot-card">
-            <div class="bot-card-top">
-                <div class="bot-card-id">
-                    <div class="bot-avatar"><i data-lucide="bot"></i></div>
-                    <div>
-                        <h3>MACHINE VB3</h3>
-                        <p>Assistant WhatsApp</p>
-                    </div>
-                </div>
-                <div class="live-dot"><span></span>EN LIGNE</div>
+    <div class="hero-visual reveal">
+      <div class="hero-visual-grid"></div>
+      <div class="mock">
+        <div class="mock-top">
+          <div class="mock-brand">
+            <div class="mock-logo"><i data-lucide="bot"></i></div>
+            <div>
+              <h3>MACHINE VB3</h3>
+              <p>Assistant WhatsApp intelligent</p>
             </div>
-            <div class="chat-lines">
-                <div class="chat-line user">*play believer imagine dragons</div>
-                <div class="chat-line bot">🎵 <b>Believer</b> trouvé. Téléchargement en cours…</div>
-                <div class="chat-line user">*gpt Explique l'IA en 1 phrase</div>
-                <div class="chat-line bot">L'IA permet aux machines d'apprendre et de résoudre des tâches intelligemment.</div>
-                <div class="chat-line bot typing"><i></i><i></i><i></i></div>
-            </div>
+          </div>
+          <span class="mock-pill">● En ligne</span>
         </div>
+
+        <div class="mock-chat">
+          <div class="bubble user">
+            <div class="tag"><i data-lucide="music-4" style="width:12px;height:12px"></i> *play believer</div>
+            Télécharge la musique et envoie le fichier audio.
+          </div>
+          <div class="bubble bot">
+            <b>🎵 Audio prêt.</b><br>
+            Titre trouvé, téléchargement lancé, puis envoi sur WhatsApp avec qualité au choix.
+          </div>
+          <div class="bubble user">
+            <div class="tag"><i data-lucide="sparkles" style="width:12px;height:12px"></i> *gpt</div>
+            Résume ce message en 3 points.
+          </div>
+          <div class="bubble bot">
+            <b>Réponse IA générée.</b><br>
+            Le bot répond directement dans la conversation, avec le contexte du chat.
+          </div>
+        </div>
+
+        <div class="mock-stats">
+          <div class="mini">
+            <div class="k">Sessions</div>
+            <div class="v"><span data-users>0</span>/<span data-max>4</span></div>
+          </div>
+          <div class="mini">
+            <div class="k">IA</div>
+            <div class="v cyan"><span>Multi</span></div>
+          </div>
+          <div class="mini">
+            <div class="k">Disponibilité</div>
+            <div class="v green"><span>24/7</span></div>
+          </div>
+        </div>
+      </div>
     </div>
-</section>
+  </section>
 
-<div class="marquee-wrap reveal d2" aria-hidden="true">
-    <div class="marquee">
-        <span class="marquee-chip"><span class="ic">*</span>play / music</span>
-        <span class="marquee-chip"><span class="ic">*</span>video / ytmp4</span>
-        <span class="marquee-chip"><span class="ic">*</span>gpt · gemini · deepseek</span>
-        <span class="marquee-chip"><span class="ic">*</span>antibadword</span>
-        <span class="marquee-chip"><span class="ic">*</span>tagall · kick</span>
-        <span class="marquee-chip"><span class="ic">*</span>sticker · tts</span>
-        <span class="marquee-chip"><span class="ic">*</span>chatbot IA</span>
-        <span class="marquee-chip"><span class="ic">*</span>viewonce · vv</span>
-        <span class="marquee-chip"><span class="ic">*</span>play / music</span>
-        <span class="marquee-chip"><span class="ic">*</span>video / ytmp4</span>
-        <span class="marquee-chip"><span class="ic">*</span>gpt · gemini · deepseek</span>
-        <span class="marquee-chip"><span class="ic">*</span>antibadword</span>
-        <span class="marquee-chip"><span class="ic">*</span>tagall · kick</span>
-        <span class="marquee-chip"><span class="ic">*</span>sticker · tts</span>
-        <span class="marquee-chip"><span class="ic">*</span>chatbot IA</span>
-        <span class="marquee-chip"><span class="ic">*</span>viewonce · vv</span>
+  <section class="metrics reveal" aria-label="Aperçu des capacités">
+    <div class="metric-card">
+      <div class="label">Sessions actives</div>
+      <div class="value blue"><span data-users>0</span>/<span data-max>4</span></div>
+      <div class="note">Connexion multi-numéros sur le même serveur.</div>
     </div>
-</div>
+    <div class="metric-card">
+      <div class="label">Modules</div>
+      <div class="value violet">IA + Média</div>
+      <div class="note">Commandes utiles pour chat, groupe et contenu.</div>
+    </div>
+    <div class="metric-card">
+      <div class="label">Téléchargements</div>
+      <div class="value cyan">MP3 / MP4</div>
+      <div class="note">Musique et vidéo via commandes simples.</div>
+    </div>
+    <div class="metric-card">
+      <div class="label">Modération</div>
+      <div class="value green">Auto</div>
+      <div class="note">Outils pour garder vos groupes propres.</div>
+    </div>
+  </section>
 
-<div class="section-title reveal d2">
-    <div class="section-label"><i data-lucide="sparkles"></i> Fonctionnalités</div>
-    <h2>Tout ce qu'il faut, dans un seul bot</h2>
-    <p>Conçu pour être rapide, utile et fiable au quotidien sur WhatsApp.</p>
-</div>
+  <section class="section-head reveal">
+    <div class="section-kicker"><i data-lucide="sparkles"></i> Ce que fait le bot</div>
+    <h2>Une expérience complète, pas juste une démo.</h2>
+    <p>MACHINE VB3 regroupe les fonctions les plus demandées dans WhatsApp : répondre intelligemment, télécharger du contenu, gérer les groupes et automatiser les actions répétitives.</p>
+  </section>
 
-<div class="features">
+  <section class="features">
     <article class="feature reveal">
-        <div class="feature-icon blue"><i data-lucide="brain"></i></div>
-        <h3>Intelligence artificielle</h3>
-        <p>Discutez avec GPT, Gemini, DeepSeek, Llama et plus. Réponses rapides et contextuelles.</p>
+      <div class="feature-icon blue"><i data-lucide="brain"></i></div>
+      <h3>Assistant IA intégré</h3>
+      <p>Posez des questions, générez des réponses, résumez ou traduisez directement depuis WhatsApp avec plusieurs modèles IA.</p>
+      <div class="meta">
+        <span class="tag"><code>*gpt</code></span>
+        <span class="tag"><code>*gemini</code></span>
+        <span class="tag"><code>*deepseek</code></span>
+      </div>
     </article>
-    <article class="feature reveal">
-        <div class="feature-icon green"><i data-lucide="download-cloud"></i></div>
-        <h3>Téléchargements média</h3>
-        <p>Musique et vidéos YouTube via <code style="color:#93c5fd">*play</code>, <code style="color:#93c5fd">*music</code>, <code style="color:#93c5fd">*video</code> en quelques secondes.</p>
-    </article>
-    <article class="feature reveal">
-        <div class="feature-icon red"><i data-lucide="shield-check"></i></div>
-        <h3>Modération de groupe</h3>
-        <p>Anti-badword, anti-link, kick, mute, tagall et gestion automatique des membres.</p>
-    </article>
-    <article class="feature reveal">
-        <div class="feature-icon cyan"><i data-lucide="wand-2"></i></div>
-        <h3>Outils créatifs</h3>
-        <p>Stickers, TTS, transcribe, view-once, effets texte et utilitaires pratiques.</p>
-    </article>
-</div>
 
-<div class="section-title reveal">
-    <div class="section-label"><i data-lucide="route"></i> Démarrage</div>
-    <h2>Connecté en 3 étapes</h2>
-    <p>Associez votre numéro et laissez MACHINE VB3 faire le reste.</p>
-</div>
+    <article class="feature reveal">
+      <div class="feature-icon cyan"><i data-lucide="download"></i></div>
+      <h3>Téléchargement musique & vidéo</h3>
+      <p>Recherchez et récupérez des médias rapidement. La commande musique envoie un fichier audio prêt à écouter.</p>
+      <div class="meta">
+        <span class="tag"><code>*play</code></span>
+        <span class="tag"><code>*music</code></span>
+        <span class="tag"><code>*video</code></span>
+      </div>
+    </article>
 
-<div class="workflow">
+    <article class="feature reveal">
+      <div class="feature-icon green"><i data-lucide="shield-check"></i></div>
+      <h3>Modération de groupe</h3>
+      <p>Automatisez la gestion des groupes : anti-spam, anti-link, anti-badword, avertissements et actions admin.</p>
+      <div class="meta">
+        <span class="tag"><code>*antilink</code></span>
+        <span class="tag"><code>*warn</code></span>
+        <span class="tag"><code>*kick</code></span>
+      </div>
+    </article>
+
+    <article class="feature reveal">
+      <div class="feature-icon violet"><i data-lucide="wand-2"></i></div>
+      <h3>Outils créatifs & médias</h3>
+      <p>Stickers, conversion, transcription, images IA et utilitaires pratiques pour enrichir vos conversations.</p>
+      <div class="meta">
+        <span class="tag"><code>*sticker</code></span>
+        <span class="tag"><code>*tts</code></span>
+        <span class="tag"><code>*img</code></span>
+      </div>
+    </article>
+
+    <article class="feature reveal">
+      <div class="feature-icon amber"><i data-lucide="settings-2"></i></div>
+      <h3>Configuration flexible</h3>
+      <p>Préfixe personnalisé, paramètres par session et commandes de gestion pour adapter le bot à votre usage.</p>
+      <div class="meta">
+        <span class="tag"><code>*setprefix</code></span>
+        <span class="tag"><code>*settings</code></span>
+        <span class="tag"><code>*mode</code></span>
+      </div>
+    </article>
+
+    <article class="feature reveal">
+      <div class="feature-icon rose"><i data-lucide="activity"></i></div>
+      <h3>Suivi & administration</h3>
+      <p>Interface web pour connecter les numéros, voir les utilisateurs connectés et suivre l’activité en temps réel.</p>
+      <div class="meta">
+        <span class="tag">Dashboard</span>
+        <span class="tag">Logs</span>
+        <span class="tag">Sessions</span>
+      </div>
+    </article>
+  </section>
+
+  <section class="section-head reveal">
+    <div class="section-kicker"><i data-lucide="route"></i> Démarrage simple</div>
+    <h2>Connectez votre numéro en quelques secondes.</h2>
+    <p>Pas de configuration compliquée. Choisissez une méthode de connexion, appairez le numéro, puis utilisez les commandes directement dans WhatsApp.</p>
+  </section>
+
+  <section class="steps">
     <article class="step reveal">
-        <div class="step-num">01</div>
-        <h3>Choisissez une méthode</h3>
-        <p>Code d'appairage ou QR code — la méthode qui vous convient le mieux.</p>
+      <div class="step-num">01</div>
+      <h3>Choisissez la connexion</h3>
+      <p>Utilisez un <b style="color:#dbeafe">code d’appairage</b> ou scannez un <b style="color:#dbeafe">QR code</b> selon votre préférence.</p>
     </article>
-    <article class="step reveal d1">
-        <div class="step-num">02</div>
-        <h3>Associez WhatsApp</h3>
-        <p>Validez la connexion depuis votre téléphone en quelques secondes.</p>
+    <article class="step reveal">
+      <div class="step-num">02</div>
+      <h3>Associez WhatsApp</h3>
+      <p>Validez la liaison depuis votre téléphone. La session est enregistrée pour rester prête à l’emploi.</p>
     </article>
-    <article class="step reveal d2">
-        <div class="step-num">03</div>
-        <h3>Utilisez les commandes</h3>
-        <p>Envoyez <code style="color:#93c5fd">*menu</code> dans WhatsApp et profitez de toutes les fonctions.</p>
+    <article class="step reveal">
+      <div class="step-num">03</div>
+      <h3>Lancez les commandes</h3>
+      <p>Envoyez <span style="font-family:'JetBrains Mono',monospace;color:#93c5fd">*menu</span> ou <span style="font-family:'JetBrains Mono',monospace;color:#93c5fd">*play</span> et le bot répond immédiatement.</p>
     </article>
-</div>
+  </section>
 
-<div class="section-title reveal">
-    <div class="section-label"><i data-lucide="terminal"></i> Commandes</div>
-    <h2>Des commandes pour tout faire</h2>
-    <p>Un aperçu des catégories disponibles (préfixe configurable à l'appairage).</p>
-</div>
+  <section class="section-head reveal">
+    <div class="section-kicker"><i data-lucide="layout-grid"></i> Pensé pour un usage réel</div>
+    <h2>Propre côté utilisateur, puissant côté admin.</h2>
+    <p>Le bot est conçu pour fonctionner sur un VPS avec une gestion claire des sessions, des commandes et des accès.</p>
+  </section>
 
-<div class="features">
-    <article class="feature reveal">
-        <div class="feature-icon blue"><i data-lucide="settings-2"></i></div>
-        <h3>Système</h3>
-        <p>help · menu · ping · alive · owner · joke · groupinfo</p>
-    </article>
-    <article class="feature reveal">
-        <div class="feature-icon red"><i data-lucide="shield"></i></div>
-        <h3>Administration</h3>
-        <p>ban · kick · mute · promote · demote · warn · antilink · antibadword</p>
-    </article>
-    <article class="feature reveal">
-        <div class="feature-icon cyan"><i data-lucide="cpu"></i></div>
-        <h3>Intelligence Artificielle</h3>
-        <p>gpt · gemini · deepseek · llama · mistral · flux · sora</p>
-    </article>
-    <article class="feature reveal">
-        <div class="feature-icon green"><i data-lucide="music-4"></i></div>
-        <h3>Download / Média</h3>
-        <p>play · music · song · video · ytmp4 · instagram · tiktok · lyrics</p>
-    </article>
-    <article class="feature reveal">
-        <div class="feature-icon orange"><i data-lucide="image"></i></div>
-        <h3>Stickers & Images</h3>
-        <p>sticker · simage · remini · removebg · blur · crop · meme</p>
-    </article>
-    <article class="feature reveal">
-        <div class="feature-icon blue"><i data-lucide="gamepad-2"></i></div>
-        <h3>Fun & Jeux</h3>
-        <p>tictactoe · hangman · trivia · truth · dare · 8ball · compliment</p>
-    </article>
-</div>
+  <section class="split">
+    <div class="info-panel reveal">
+      <h3>Pour les utilisateurs</h3>
+      <p>Une prise en main rapide avec des commandes simples et utiles au quotidien.</p>
+      <div class="list">
+        <div class="list-item"><i data-lucide="message-square"></i><span>Réponses IA dans les discussions privées ou groupes.</span></div>
+        <div class="list-item cyan"><i data-lucide="music"></i><span>Téléchargement de musique et vidéo avec commandes directes.</span></div>
+        <div class="list-item green"><i data-lucide="image"></i><span>Stickers, médias, utilitaires et outils fun en un seul bot.</span></div>
+      </div>
+    </div>
+    <div class="info-panel reveal">
+      <h3>Pour l’administration</h3>
+      <p>Une vue claire pour connecter les numéros, surveiller l’activité et gérer les sessions.</p>
+      <div class="list">
+        <div class="list-item"><i data-lucide="users"></i><span>Visualisation des utilisateurs connectés et des slots disponibles.</span></div>
+        <div class="list-item violet"><i data-lucide="terminal"></i><span>Journal des commandes en direct pour suivre l’activité du bot.</span></div>
+        <div class="list-item green"><i data-lucide="shield"></i><span>Pages dédiées à l’appairage, QR code et administration.</span></div>
+      </div>
+    </div>
+  </section>
 
-<div class="cta-band reveal">
+  <section class="cta reveal">
     <div>
-        <h3>Prêt à lancer MACHINE VB3 ?</h3>
-        <p>Connectez votre numéro WhatsApp et démarrez en moins d'une minute.</p>
+      <h3>Prêt à connecter MACHINE VB3 ?</h3>
+      <p>Associez votre numéro WhatsApp et commencez à utiliser les commandes IA, musique, vidéo et modération.</p>
     </div>
-    <div class="actions" style="margin:0">
-        <a href="/pair" class="btn btn-primary"><i data-lucide="rocket"></i> Commencer maintenant</a>
+    <div class="hero-actions" style="margin-top:0">
+      <a href="/pair" class="btn btn-primary"><i data-lucide="rocket"></i> Démarrer maintenant</a>
+      <a href="/visual" class="btn btn-ghost"><i data-lucide="bar-chart-3"></i> Voir l’activité</a>
     </div>
-</div>
+  </section>
 
-<div class="console-wrapper reveal">
+  <section class="console-wrapper reveal">
     <div class="console-header">
-        <i data-lucide="activity"></i>
-        Activité en direct
-        <span class="console-dot"></span>
+      <i data-lucide="activity"></i>
+      Activité en direct
+      <span class="console-dot"></span>
     </div>
     <div class="console" id="console"></div>
-</div>
+  </section>
 
-<footer class="footer">
+  <footer class="footer">
     <i data-lucide="copyright"></i>
-    <span><b>MACHINE VB3</b> — Bot IA WhatsApp de nouvelle génération · 2026</span>
-</footer>
+    <span><b>MACHINE VB3</b> — Bot WhatsApp IA professionnel · 2026</span>
+  </footer>
 
 </main>
 
@@ -289,14 +283,14 @@
 MB.watchLogs('/logs', 'console');
 
 function openAdmin(){
-    const pass = prompt('Mot de passe administrateur');
-    if(pass === null) return;
-    if(pass === 'yanisael2007'){
-        sessionStorage.setItem('adminAccess', 'ok');
-        window.location.href = '/admin';
-    }else{
-        MB.toast('Mot de passe incorrect', 'error');
-    }
+  const pass = prompt('Mot de passe administrateur');
+  if(pass === null) return;
+  if(pass === 'yanisael2007'){
+    sessionStorage.setItem('adminAccess', 'ok');
+    window.location.href = '/admin';
+  }else{
+    MB.toast('Mot de passe incorrect', 'error');
+  }
 }
 </script>
 </body>

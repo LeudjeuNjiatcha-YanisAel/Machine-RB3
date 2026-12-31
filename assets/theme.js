@@ -106,39 +106,57 @@
     }
 
     function initReveal(root) {
-        const scope = root || document;
-        const items = Array.from(scope.querySelectorAll('.reveal, .feature, .stat, .user-card, .console-wrapper, .actions .btn, .code-box:not(:empty), .section-title, .hero, .footer'));
-        if (!items.length) return;
-        const io = ensureObserver();
-        items.forEach((el, i) => {
-            if (el.dataset.motionBound === '1') return;
-            el.dataset.motionBound = '1';
-            if (!el.classList.contains('motion-ready')) {
-                el.classList.add('motion-ready');
-                const delay = Math.min((i % 8) * 0.06, 0.35);
+        try {
+            const scope = root || document;
+            const items = Array.from(scope.querySelectorAll('.reveal, .feature, .stat, .user-card, .console-wrapper, .admin-card, .step, .stat-card, .info-card, .glass-card, .cta-band'));
+            if (!items.length) return;
+            const io = ensureObserver();
+            items.forEach((el, i) => {
+                if (el.dataset.motionBound === '1') return;
+                el.dataset.motionBound = '1';
+                const delay = Math.min((i % 6) * 0.05, 0.25);
                 el.style.setProperty('--reveal-delay', delay + 's');
-            }
-            if (io) io.observe(el); else el.classList.add('in-view');
-        });
+                el.classList.add('motion-ready');
+                // If already near viewport, reveal immediately
+                const r = el.getBoundingClientRect();
+                const inViewNow = r.top < window.innerHeight * 0.96 && r.bottom > 0;
+                if (inViewNow || !io) {
+                    requestAnimationFrame(() => el.classList.add('in-view'));
+                } else {
+                    io.observe(el);
+                }
+            });
+        } catch (e) {
+            // Safety fallback: never leave content hidden
+            document.querySelectorAll('.motion-ready:not(.in-view)').forEach(el => el.classList.add('in-view'));
+        }
     }
 
     /* ---------- Motion: subtle parallax for hero ---------- */
     function initParallax() {
-        const hero = document.querySelector('.hero');
-        if (!hero) return;
-        let ticking = false;
-        window.addEventListener('pointermove', (e) => {
-            if (ticking) return;
-            ticking = true;
-            requestAnimationFrame(() => {
-                const r = hero.getBoundingClientRect();
-                const x = ((e.clientX - r.left) / r.width - 0.5) * 10;
-                const y = ((e.clientY - r.top) / r.height - 0.5) * 10;
-                hero.style.setProperty('--mx', x.toFixed(2) + 'px');
-                hero.style.setProperty('--my', y.toFixed(2) + 'px');
-                ticking = false;
+        try {
+            const hero = document.querySelector('.hero, .hero-grid');
+            if (!hero) return;
+            if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            if (window.matchMedia && !window.matchMedia('(pointer:fine)').matches) return;
+            let ticking = false;
+            hero.addEventListener('pointermove', (e) => {
+                if (ticking) return;
+                ticking = true;
+                requestAnimationFrame(() => {
+                    const r = hero.getBoundingClientRect();
+                    const x = ((e.clientX - r.left) / r.width - 0.5) * 8;
+                    const y = ((e.clientY - r.top) / r.height - 0.5) * 8;
+                    hero.style.setProperty('--mx', x.toFixed(2) + 'px');
+                    hero.style.setProperty('--my', y.toFixed(2) + 'px');
+                    ticking = false;
+                });
+            }, { passive: true });
+            hero.addEventListener('pointerleave', () => {
+                hero.style.setProperty('--mx','0px');
+                hero.style.setProperty('--my','0px');
             });
-        }, { passive: true });
+        } catch (e) {}
     }
 
     /* ---------- Motion: animated number count ---------- */
@@ -178,77 +196,7 @@
         els.forEach(el => io.observe(el));
     }
 
-    /* ---------- Motion: background particles (blue, subtle) ---------- */
-    function initBgFx(){
-        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        if (document.getElementById('bgfx')) return;
-        const c = document.createElement('canvas');
-        c.id = 'bgfx';
-        document.body.appendChild(c);
-        const ctx = c.getContext('2d');
-        if (!ctx) return;
-        let w=0,h=0,dpr=Math.min(window.devicePixelRatio||1,2), particles=[], raf=0;
-        function resize(){
-            w = window.innerWidth; h = window.innerHeight;
-            c.width = Math.floor(w*dpr); c.height = Math.floor(h*dpr);
-            c.style.width = w+'px'; c.style.height = h+'px';
-            ctx.setTransform(dpr,0,0,dpr,0,0);
-        }
-        function makeParticles(){
-            const count = Math.max(24, Math.min(56, Math.floor((w*h)/28000)));
-            particles = Array.from({length:count}, () => ({
-                x: Math.random()*w,
-                y: Math.random()*h,
-                r: Math.random()*2.2 + 0.6,
-                vx: (Math.random()-.5)*0.25,
-                vy: (Math.random()-.5)*0.25,
-                a: Math.random()*0.35 + 0.12
-            }));
-        }
-        function draw(){
-            ctx.clearRect(0,0,w,h);
-            for (const p of particles){
-                p.x += p.vx; p.y += p.vy;
-                if (p.x < -10) p.x = w+10; if (p.x > w+10) p.x = -10;
-                if (p.y < -10) p.y = h+10; if (p.y > h+10) p.y = -10;
-                ctx.beginPath();
-                ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
-                ctx.fillStyle = `rgba(96,165,250,${p.a})`;
-                ctx.fill();
-            }
-            // subtle connecting lines
-            for (let i=0;i<particles.length;i++){
-                for (let j=i+1;j<particles.length;j++){
-                    const a=particles[i], b=particles[j];
-                    const dx=a.x-b.x, dy=a.y-b.y, dist=Math.sqrt(dx*dx+dy*dy);
-                    if (dist < 120){
-                        ctx.strokeStyle = `rgba(59,130,246,${(1-dist/120)*0.10})`;
-                        ctx.lineWidth = 1;
-                        ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
-                    }
-                }
-            }
-            raf = requestAnimationFrame(draw);
-        }
-        resize(); makeParticles(); draw();
-        window.addEventListener('resize', () => { resize(); makeParticles(); }, {passive:true});
-        document.addEventListener('visibilitychange', () => {
-            if (document.hidden) { cancelAnimationFrame(raf); }
-            else { cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); }
-        });
-    }
-
-    function observeMutations(){
-        if (!('MutationObserver' in window)) return;
-        const mo = new MutationObserver((mutations) => {
-            for (const m of mutations){
-                for (const node of m.addedNodes){
-                    if (node && node.nodeType === 1) { initReveal(node); observeCounts(node); icons(); }
-                }
-            }
-        });
-        mo.observe(document.body, { childList:true, subtree:true });
-    }
+    // Background FX intentionally disabled for stability/performance.
 
     const MB = {
         data: null,
@@ -296,12 +244,18 @@
     window.MB = MB;
 
     document.addEventListener('DOMContentLoaded', () => {
-        icons();
-        initBgFx();
-        initReveal();
-        initParallax();
-        observeCounts();
-        observeMutations();
-        if ($('[data-status]')) MB.watchStatus();
+        try {
+            icons();
+            initReveal();
+            initParallax();
+            observeCounts();
+            if ($('[data-status]')) MB.watchStatus();
+            // Safety fallback: never leave content hidden
+            setTimeout(() => {
+                document.querySelectorAll('.motion-ready:not(.in-view)').forEach(el => el.classList.add('in-view'));
+            }, 900);
+        } catch (e) {
+            document.querySelectorAll('.motion-ready').forEach(el => el.classList.add('in-view'));
+        }
     });
 })();
