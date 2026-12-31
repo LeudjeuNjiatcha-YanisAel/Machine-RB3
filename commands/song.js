@@ -83,9 +83,7 @@ async function songCommand(sock, chatId, message) {
                 `⬇️ Téléchargement en cours...`
         }, { quoted: message });
 
-        // =======================
-        // CACHE HIT
-        // =======================
+        // Cache hit
         if (fs.existsSync(cacheFile)) {
             const audio = fs.readFileSync(cacheFile);
             return sock.sendMessage(chatId, {
@@ -95,27 +93,18 @@ async function songCommand(sock, chatId, message) {
             }, { quoted: message });
         }
 
-        // =======================
-        // DOWNLOAD WITH yt-dlp
-        // =======================
+        // Téléchargement
         let audio;
-        if (fs.existsSync(cacheFile)) {
-            audio = fs.readFileSync(cacheFile);
-        } else {
-            try {
-                audio = await downloadAudio(video.url, quality.bitrate);
-            } catch (error) {
-                console.error('[play] yt-dlp failed:', error);
-                return sock.sendMessage(chatId, {
-                    text: '❌ Erreur lors du téléchargement. Réessaie avec un autre titre ou plus tard.'
-                }, { quoted: message });
-            }
-            try {
-                fs.writeFileSync(cacheFile, audio);
-            } catch (error) {
-                console.error('[play] could not cache downloaded audio:', error);
-            }
+        try {
+            audio = await downloadAudio(video.url, quality.bitrate);
+        } catch (error) {
+            console.error('[song] download failed:', error.message || error);
+            return sock.sendMessage(chatId, {
+                text: '❌ Erreur lors du téléchargement. Réessaie avec un autre titre ou plus tard.'
+            }, { quoted: message });
         }
+
+        try { fs.writeFileSync(cacheFile, audio); } catch (e) { console.error('[song] cache write failed:', e.message); }
 
         await sock.sendMessage(chatId, {
             audio,
