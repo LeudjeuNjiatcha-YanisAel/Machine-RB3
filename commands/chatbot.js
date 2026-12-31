@@ -38,12 +38,19 @@ function addMessageToMemory(number, senderId, role, text) {
 // Pour la rotation des cles 
 async function generateGeminiWithRotation(prompt) {
 
-    const keys = process.env.AI_STUDIO?.split(',');
-    if (!keys || keys.length === 0)
-        throw new Error("Aucune clé Gemini");
+    const keys = [
+        ...(process.env.AI_STUDIO ? process.env.AI_STUDIO.split(',') : []),
+        process.env.GEMINI_API,
+        process.env.GEMINI,
+        process.env.GOOGLE_API
+    ].map(k => (k || '').trim()).filter(Boolean);
 
+    if (keys.length === 0)
+        throw new Error("Aucune clé Gemini configurée (AI_STUDIO/GEMINI_API/GEMINI/GOOGLE_API)");
+
+    let lastErr;
     for (let i = 0; i < keys.length; i++) {
-        const apiKey = keys[i].trim();
+        const apiKey = keys[i];
 
         try {
             const genAI = new GoogleGenerativeAI(apiKey);
@@ -60,11 +67,12 @@ async function generateGeminiWithRotation(prompt) {
             return text.trim();
 
         } catch (err) {
-            console.log(`❌ Gemini clé ${i + 1} échouée`);
+            lastErr = err;
+            console.log(`❌ Gemini clé ${i + 1} échouée: ${err?.message || err}`);
         }
     }
 
-    throw new Error("Toutes les clés Gemini ont échoué");
+    throw lastErr || new Error("Toutes les clés Gemini ont échoué");
 }
 
 function getBotMemory(number){

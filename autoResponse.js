@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const isOwnerOrSudo = require('./lib/isOwner');
-const { callGeminiOfficial,callMetaAI,callOpenAI } = require('./commands/ai');
+const { callGeminiOfficial, callMetaAI, callCerebras } = require('./commands/ai');
 
 const CONFIG_PATH = path.join(__dirname, './data/autoresponse.json');
 
@@ -180,8 +180,7 @@ async function autoResponse(sock, msg) {
         let reply = getQuickReply(rawText);
 
         if (!reply) {
-            try {
-                reply = await callGeminiOfficial(`
+            const prompt = `
 Tu es un chatbot WhatsApp humain.
 Réponses naturelles, courtes, emojis légers.
 
@@ -190,41 +189,25 @@ ${history}
 
 Message:
 "${rawText}"
-                `);
+`;
 
-                if (!reply || !reply.trim()) {
-                    reply = "🤖 Hmm… redis-moi 😅";
+            const tryAI = async (name, fn) => {
+                try {
+                    const r = await fn(prompt);
+                    if (r && String(r).trim()) return String(r).trim();
+                } catch (e) {
+                    console.error(`${name} autoresponse failed:`, e?.message || e);
                 }
-            } 
-            catch (err) {
-                console.error("Gemini Error:", err);
-                try 
-                {
-                    reply = await callMetaAI(`Tu es un chatbot WhatsApp humain.
-                    Réponses naturelles, courtes, emojis légers.
+                return null;
+            };
 
-                    Historique:
-                    ${history}
+            reply =
+                await tryAI('Gemini', () => callGeminiOfficial(prompt)) ||
+                await tryAI('Llama/Groq', () => callMetaAI(prompt)) ||
+                await tryAI('Cerebras', () => callCerebras(prompt));
 
-                    Message:
-                    "${rawText}" `);
-                } 
-                catch (llamaErr) 
-                {
-                    try {
-                        reply = await callOpenAI(`Tu es un chatbot Whatsapp humain Reponses naturelle,courtes,emojis legers 
-                            Historique:
-                    ${history}
-
-                    Message:
-                    "${rawText}" `);
-                    }
-                   catch
-                   {
-                    console.error("OpenAI Error:", llamaErr);
-                    reply = "🤖 Oups, j'ai du mal à répondre en ce moment 😅";
-                   }
-                }
+            if (!reply) {
+                reply = "🤖 Oups, j'ai du mal à répondre en ce moment 😅";
             }
         }
 

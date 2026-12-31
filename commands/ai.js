@@ -24,17 +24,42 @@ async function downloadAudioMessage(message) {
 
 async function callMetaAI(prompt) {
 
+    const apiKey = process.env.GROQ_API_KEY || process.env.GROQ;
+    if (!apiKey) throw new Error("GROQ_API_KEY manquante");
+
     const client = new OpenAI({
-        apiKey: process.env.GROQ_API_KEY,
+        apiKey,
         baseURL: "https://api.groq.com/openai/v1"
     });
 
-    const completion = await client.chat.completions.create({
-        model: "llama-3.3-70b-versatile",
-        messages: [{ role: "user", content: prompt }]
-    });
+    const models = [
+        process.env.GROQ_MODEL,
+        "llama-3.3-70b-versatile",
+        "llama-3.1-8b-instant",
+        "gemma2-9b-it"
+    ].filter(Boolean);
 
-    return completion.choices[0].message.content;
+    let lastErr;
+    for (const model of models) {
+        try {
+            const completion = await client.chat.completions.create({
+                model,
+                messages: [{ role: "user", content: prompt }]
+            });
+
+            const content = completion.choices?.[0]?.message?.content;
+            if (content) return content;
+        } catch (err) {
+            lastErr = err;
+            const msg = err?.message || "";
+            // try next model on model/access errors, otherwise keep trying but remember
+            if (!/model|not found|does not exist|access/i.test(msg) && !err?.code?.includes("model")) {
+                // non-model error (auth/network) - still try next but don't spam
+            }
+        }
+    }
+
+    throw lastErr || new Error("Meta AI/Groq indisponible");
 }
 
 async function transcribeAudio(buffer) {
@@ -43,8 +68,11 @@ async function transcribeAudio(buffer) {
         const tempPath = path.join(__dirname, "temp_audio.ogg");
         fs.writeFileSync(tempPath, buffer);
 
+        const apiKey = process.env.GROQ_API_KEY || process.env.GROQ;
+        if (!apiKey) throw new Error("GROQ_API_KEY manquante");
+
         const client = new OpenAI({
-            apiKey: process.env.GROQ,
+            apiKey,
             baseURL: "https://api.groq.com/openai/v1"
         });
 
@@ -176,27 +204,47 @@ async function callOpenAI(prompt) {
 async function callGPT5Nano(prompt) {
     try {
 
+        const apiKey = process.env.WISDOM || process.env.WISDOM_API_KEY;
+        if (!apiKey) throw new Error("WISDOM_API_KEY manquante");
+
         const client = new OpenAI({
-            apiKey: process.env.WISDOM,
+            apiKey,
             baseURL: "https://wisdom-gate.juheapi.com/v1"
         });
 
-        const completion = await client.chat.completions.create({
-            model: "gpt-5-nano",
-            messages: [
-                {
-                    role: "system",
-                    content: "You are a powerful AI assistant inside a WhatsApp bot."
-                },
-                {
-                    role: "user",
-                    content: prompt
-                }
-            ],
-            temperature: 0.7
-        });
+        const models = [
+            process.env.WISDOM_NANO_MODEL,
+            "gpt-5-nano",
+            "gpt-4o-mini",
+            "gpt-4.1-mini"
+        ].filter(Boolean);
 
-        return completion.choices[0].message.content;
+        let lastErr;
+        for (const model of models) {
+            try {
+                const completion = await client.chat.completions.create({
+                    model,
+                    messages: [
+                        {
+                            role: "system",
+                            content: "You are a powerful AI assistant inside a WhatsApp bot."
+                        },
+                        {
+                            role: "user",
+                            content: prompt
+                        }
+                    ],
+                    temperature: 0.7
+                });
+
+                const content = completion.choices?.[0]?.message?.content;
+                if (content) return content;
+            } catch (err) {
+                lastErr = err;
+            }
+        }
+
+        throw lastErr || new Error("GPT-5 Nano indisponible");
 
     } catch (err) {
         console.error("GPT-5 Nano error:", err.message);
@@ -205,26 +253,37 @@ async function callGPT5Nano(prompt) {
 }
 
 async function callGeminiOfficial(prompt) {
-    try {
-        const apiKey = process.env.GEMINI_API;
-        if (!apiKey) throw new Error('GEMINI_API_KEY manquante');
+    const tryKeys = [
+        process.env.GEMINI_API,
+        process.env.GEMINI,
+        process.env.GOOGLE_API,
+        ...(process.env.AI_STUDIO ? process.env.AI_STUDIO.split(',') : [])
+    ].map(k => (k || '').trim()).filter(Boolean);
 
-        const ai = new GoogleGenAI({ apiKey });
+    if (tryKeys.length === 0) throw new Error('Aucune clé Gemini configurée (GEMINI_API/AI_STUDIO)');
 
-        const result = await ai.models.generateContent({
-            model: "gemini-2.5-flash",
-            contents: prompt
-        });
+    let lastErr;
+    for (let i = 0; i < tryKeys.length; i++) {
+        const apiKey = tryKeys[i];
+        try {
+            const ai = new GoogleGenAI({ apiKey });
+            const result = await ai.models.generateContent({
+                model: "gemini-2.5-flash",
+                contents: prompt
+            });
 
-        if (!result || !result.text)
-            throw new Error("Réponse Gemini vide");
+            if (!result || !result.text)
+                throw new Error("Réponse Gemini vide");
 
-        return result.text;
-
-    } catch (err) {
-        console.error("Gemini error:", err.response?.data || err.message);
-        throw err;
+            return result.text;
+        } catch (err) {
+            lastErr = err;
+            const msg = err?.response?.data || err?.message || err;
+            console.error(`Gemini key ${i + 1} failed:`, typeof msg === 'string' ? msg : JSON.stringify(msg));
+        }
     }
+
+    throw lastErr || new Error('Toutes les clés Gemini ont échoué');
 }
 
 async function callMistral(prompt) {
