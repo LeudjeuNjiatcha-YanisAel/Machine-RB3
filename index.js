@@ -277,31 +277,46 @@ const PORT = process.env.PORT || 3000;
 
 
 // Ajout des routes au serveur
+// Pas de cache long sur CSS/JS : evite que le navigateur garde une ancienne version (animations/bugs)
 app.use('/assets', express.static(path.join(__dirname, 'assets'), {
-    maxAge: '1h',
-    fallthrough: true
+    maxAge: 0,
+    etag: true,
+    fallthrough: true,
+    setHeaders: (res) => {
+        res.setHeader('Cache-Control', 'no-cache');
+    }
 }))
 
-app.get('/', (req, res) => {
+app.get('/favicon.ico', (req, res) => {
+    res.redirect(301, '/assets/favicon.svg');
+});
+
+app.get(['/', '/index.html'], (req, res) => {
+    res.setHeader('Cache-Control', 'no-cache');
     res.sendFile(path.join(__dirname, 'index.html'));
 });
-app.get('/pair', (req, res) => {
+app.get(['/pair', '/pair.html'], (req, res) => {
+    res.setHeader('Cache-Control', 'no-cache');
     res.sendFile(path.join(__dirname, 'pair.html'))
 })
 
-app.get("/users", (req, res) => {
-    res.sendFile(__dirname + "/users.html")
-}) 
-
-app.get("/visual",(req,res)=>{
-    res.sendFile(path.join(__dirname,'visual.html'))
+app.get(["/users", "/users.html"], (req, res) => {
+    res.setHeader('Cache-Control', 'no-cache');
+    res.sendFile(path.join(__dirname, 'users.html'))
 })
 
-app.get("/admin",(req,res)=>{
-res.sendFile(path.join(__dirname,"admin.html"))
+app.get(["/visual", "/visual.html"], (req, res) => {
+    res.setHeader('Cache-Control', 'no-cache');
+    res.sendFile(path.join(__dirname, 'visual.html'))
 })
 
-app.get('/qr', (req, res) => {
+app.get(["/admin", "/admin.html"], (req, res) => {
+    res.setHeader('Cache-Control', 'no-cache');
+    res.sendFile(path.join(__dirname, 'admin.html'))
+})
+
+app.get(['/qr', '/qr.html'], (req, res) => {
+    res.setHeader('Cache-Control', 'no-cache');
     res.sendFile(path.join(__dirname, 'qr.html'));
 })
 
@@ -405,7 +420,7 @@ function addLog(message){
 }
 
 app.get("/log",(req,res)=>{
-    res.json(global.COMMAND_LOGS || log || [])
+    res.json(global.COMMAND_LOGS || WEB_LOGS || [])
 })
 
 app.get("/logs",(req,res)=>{

@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/theme.css">
+<link rel="stylesheet" href="/assets/theme.css?v=4">
 <script src="https://unpkg.com/lucide@latest"></script>
 </head>
 <body>
@@ -91,7 +91,7 @@
 
 </main>
 
-<script src="/assets/theme.js"></script>
+<script src="/assets/theme.js?v=4"></script>
 <script>
 let lastCount = -1;
 document.addEventListener('mb:logs', (e) => {
@@ -100,15 +100,7 @@ document.addEventListener('mb:logs', (e) => {
   const el = document.getElementById('cmdCount');
   if (count !== lastCount) {
     lastCount = count;
-    const from = parseInt(el.textContent, 10) || 0;
-    const start = performance.now();
-    const dur = 450;
-    (function tick(now){
-      const p = Math.min((now - start) / dur, 1);
-      const ease = 1 - Math.pow(1 - p, 3);
-      el.textContent = Math.round(from + (count - from) * ease);
-      if (p < 1) requestAnimationFrame(tick); else el.textContent = count;
-    })(start);
+    el.textContent = String(count);
   }
 });
 
