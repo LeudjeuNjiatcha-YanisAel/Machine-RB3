@@ -1,11 +1,7 @@
-process.env.YTDL_NO_UPDATE = '1';
-require('dns').setDefaultResultOrder('ipv4first');
-
-const { spawn } = require('child_process');
 const yts = require('yt-search');
 const fs = require('fs');
 const path = require('path');
-const os = require('os');
+const downloadAudio = require('../lib/downloadAudio');
 
 const CACHE_DIR = path.join(__dirname, '../cache/music');
 if (!fs.existsSync(CACHE_DIR)) {
@@ -46,7 +42,7 @@ async function songCommand(sock, chatId, message) {
             message.message?.extendedTextMessage?.text ||
             '';
 
-        const args = text.split(' ').slice(1);
+        const args = text.trim().split(/\s+/).slice(1);
         if (!args.length) {
             return sock.sendMessage(chatId, {
                 text: '🎵 Utilisation : *play titre [low|medium|high|max]*\nEx: *play believer high*'
@@ -59,6 +55,11 @@ async function songCommand(sock, chatId, message) {
         const query = ['low','medium','high','max','64','128','192','320'].includes(lastArg)
             ? args.slice(0, -1).join(' ')
             : args.join(' ');
+        if (!query) {
+            return sock.sendMessage(chatId, {
+                text: '🎵 Indique le titre de la musique à rechercher.'
+            }, { quoted: message });
+        }
 
         // 🔎 Recherche YouTube
         const search = await yts(query);
@@ -97,50 +98,30 @@ async function songCommand(sock, chatId, message) {
         // =======================
         // DOWNLOAD WITH yt-dlp
         // =======================
-        const tmpFile = path.join(os.tmpdir(), `yt-${Date.now()}.mp3`);
-
-        const yt = spawn('yt-dlp', [
-            '-f', 'bestaudio[ext=m4a]/bestaudio/best',
-            '--extract-audio',
-            '--audio-format', 'mp3',
-            '--audio-quality', quality.bitrate,
-            '--no-playlist',
-            '--no-warnings',
-            '-o', tmpFile,
-            video.url
-        ]);
-
-        let ytErr = '';
-        yt.stderr.on('data', d => {
-            const t = d.toString();
-            ytErr += t;
-            console.log('[yt-dlp]', t);
-        });
-
-        yt.on('close', async (code) => {
+        let audio;
+        if (fs.existsSync(cacheFile)) {
+            audio = fs.readFileSync(cacheFile);
+        } else {
             try {
-                if (code !== 0 || !fs.existsSync(tmpFile)) {
-                    console.error('[song] yt-dlp failed:', ytErr.slice(-400));
-                    return await sock.sendMessage(chatId, {
-                        text: '❌ Erreur lors du téléchargement. Réessaie avec un autre titre ou plus tard.'
-                    }, { quoted: message });
-                }
-
-                fs.renameSync(tmpFile, cacheFile);
-                const audio = fs.readFileSync(cacheFile);
-
-                await sock.sendMessage(chatId, {
-                    audio,
-                    mimetype: 'audio/mpeg',
-                    fileName: `${video.title}.mp3`
+                audio = await downloadAudio(video.url, quality.bitrate);
+            } catch (error) {
+                console.error('[play] yt-dlp failed:', error);
+                return sock.sendMessage(chatId, {
+                    text: '❌ Erreur lors du téléchargement. Réessaie avec un autre titre ou plus tard.'
                 }, { quoted: message });
-            } catch (e) {
-                console.error('[song] send error:', e);
-                try {
-                    await sock.sendMessage(chatId, { text: '❌ Erreur lors de l’envoi du fichier audio.' }, { quoted: message });
-                } catch {}
             }
-        });
+            try {
+                fs.writeFileSync(cacheFile, audio);
+            } catch (error) {
+                console.error('[play] could not cache downloaded audio:', error);
+            }
+        }
+
+        await sock.sendMessage(chatId, {
+            audio,
+            mimetype: 'audio/mpeg',
+            fileName: `${video.title}.mp3`
+        }, { quoted: message });
 
     } catch (err) {
         console.error('❌ playCommand error:', err);
