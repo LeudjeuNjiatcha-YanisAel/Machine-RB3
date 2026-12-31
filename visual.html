@@ -1,97 +1,139 @@
 <!DOCTYPE html>
 <html lang="fr">
-
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#04040b">
-
-<title>MACHINE VB3 | Analyse</title>
-<meta name="description" content="Visualisation des logs et analyses MACHINE VB3.">
-
+<meta name="theme-color" content="#0a1628">
+<title>MACHINE VB3 | Analyses</title>
+<meta name="description" content="Analyses et activité de MACHINE VB3.">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/theme.css">
 <script src="https://unpkg.com/lucide@latest"></script>
+<style>
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:8px 0 22px}
+.stat-card{padding:22px;border-radius:22px;background:linear-gradient(180deg,rgba(17,30,56,.72),rgba(10,18,34,.78));border:1px solid rgba(96,165,250,.16);position:relative;overflow:hidden;transition:transform .35s var(--ease), box-shadow .35s}
+.stat-card:hover{transform:translateY(-5px);box-shadow:0 18px 40px rgba(2,8,23,.35)}
+.stat-card::after{content:"";position:absolute;top:-30px;right:-30px;width:100px;height:100px;border-radius:50%;background:radial-gradient(circle, rgba(96,165,250,.18), transparent 70%);pointer-events:none}
+.stat-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.stat-label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--muted)}
+.stat-ic{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(59,130,246,.12);color:#60a5fa;border:1px solid rgba(96,165,250,.16)}
+.stat-ic i,.stat-ic svg{width:18px;height:18px}
+.stat-value{font-size:clamp(28px,4vw,40px);font-weight:800;color:#eff6ff;letter-spacing:-1.5px;line-height:1}
+.stat-value .suffix{font-size:.55em;color:#60a5fa;margin-left:4px;letter-spacing:0}
+.stat-hint{margin-top:10px;font-size:12px;color:var(--text-dim);line-height:1.6}
+.visual-split{display:grid;grid-template-columns:1.1fr .9fr;gap:16px;margin-top:16px}
+.info-card{padding:22px;border-radius:22px;background:linear-gradient(180deg,rgba(17,30,56,.72),rgba(10,18,34,.78));border:1px solid rgba(96,165,250,.16)}
+.info-card h3{font-size:16px;color:#eff6ff;margin-bottom:10px;font-weight:750}
+.info-card p{font-size:13px;color:var(--text-dim);line-height:1.75}
+.info-list{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.info-item{display:flex;align-items:center;gap:10px;font-size:13px;color:#cbd5e1}
+.info-item i,.info-item svg{width:16px;height:16px;color:#60a5fa;flex-shrink:0}
+@media (max-width:900px){.stats-grid{grid-template-columns:1fr}.visual-split{grid-template-columns:1fr}}
+</style>
 </head>
-
 <body>
-
-<main class="panel narrow">
+<main class="panel">
 
 <header class="topbar">
     <div class="topbar-left">
         <a class="back-link" href="/admin"><i data-lucide="arrow-left"></i> Retour</a>
-        <a class="brand" href="/">
-            <span class="brand-mark"><i data-lucide="bot"></i></span>
-            MACHINE <b>VB3</b>
-        </a>
+        <a class="brand" href="/"><span class="brand-mark"><i data-lucide="bot"></i></span>MACHINE <b>VB3</b></a>
     </div>
-    <span class="status-badge offline" data-status="offline">
-        <span class="status-dot"></span>
-        <span data-status-text>Hors ligne</span>
-    </span>
+    <span class="status-badge offline" data-status="offline"><span class="status-dot"></span><span data-status-text>Hors ligne</span></span>
 </header>
 
-<section class="hero reveal">
+<section class="hero reveal" style="padding-bottom:10px;">
     <div class="logo-icon sm"><i data-lucide="bar-chart-3"></i></div>
-    <h1>Analyse</h1>
-    <p class="subtitle">Consultez en live l'activité du bot : commandes exécutées et état des sessions.</p>
+    <h1>Analyses & activité</h1>
+    <p class="subtitle">Surveillez l'état du bot et l'activité des commandes en temps réel.</p>
 </section>
 
-<div class="stats reveal d1">
-    <div class="stat">
-        <div class="stat-icon"><i data-lucide="users"></i></div>
-        <div class="stat-value" data-users>0</div>
-        <div class="stat-label">Connectés sur <span data-max>4</span></div>
-    </div>
-    <div class="stat">
-        <div class="stat-icon cyan"><i data-lucide="terminal"></i></div>
-        <div class="stat-value" id="cmdCount">0</div>
-        <div class="stat-label">Commandes journalisées</div>
-    </div>
-    <div class="stat">
-        <div class="stat-icon green"><i data-lucide="activity"></i></div>
-        <div class="stat-value" style="font-size:20px;padding-top:5px;">
-            <span data-status-text>Hors ligne</span>
+<div class="stats-grid">
+    <article class="stat-card reveal d1">
+        <div class="stat-top">
+            <span class="stat-label">Utilisateurs connectés</span>
+            <span class="stat-ic"><i data-lucide="users"></i></span>
         </div>
-        <div class="stat-label">État du bot</div>
-    </div>
+        <div class="stat-value"><span data-users data-count-to="0">0</span><span class="suffix">/ <span data-max>4</span></span></div>
+        <p class="stat-hint">Sessions WhatsApp actives sur ce serveur.</p>
+    </article>
+
+    <article class="stat-card reveal d2">
+        <div class="stat-top">
+            <span class="stat-label">Commandes récentes</span>
+            <span class="stat-ic"><i data-lucide="terminal"></i></span>
+        </div>
+        <div class="stat-value"><span id="cmdCount" data-count-to="0">0</span></div>
+        <p class="stat-hint">Nombre d'entrées dans le journal de commandes.</p>
+    </article>
+
+    <article class="stat-card reveal d3">
+        <div class="stat-top">
+            <span class="stat-label">État du service</span>
+            <span class="stat-ic"><i data-lucide="activity"></i></span>
+        </div>
+        <div class="stat-value" style="font-size:26px;letter-spacing:-.5px;"><span data-status-text>Hors ligne</span></div>
+        <p class="stat-hint">Mise à jour automatique toutes les 3 secondes.</p>
+    </article>
 </div>
 
-<div class="feature reveal d2">
-    <div class="feature-icon blue"><i data-lucide="activity"></i></div>
-    <h3>Monitoring en temps réel</h3>
-    <p>Commandes traitées par le bot, actualisées automatiquement toutes les quelques secondes.</p>
-</div>
-
-<div class="console-wrapper reveal d3">
-    <div class="console-header">
-        <i data-lucide="terminal"></i>
-        Commandes exécutées
+<div class="visual-split">
+    <div class="console-wrapper reveal d3" style="margin:0;">
+        <div class="console-header">
+            <i data-lucide="scroll-text"></i>
+            Journal des commandes
+            <span class="console-dot"></span>
+        </div>
+        <div class="console" id="console" style="height:320px;"></div>
     </div>
-    <div class="console" id="console"></div>
+
+    <div class="info-card reveal d4">
+        <h3>Ce que vous voyez ici</h3>
+        <p>Le journal affiche les dernières commandes reçues par le bot (utilisateur, commande, groupe/cible).</p>
+        <div class="info-list">
+            <div class="info-item"><i data-lucide="check-circle-2"></i> Mise à jour automatique du statut</div>
+            <div class="info-item"><i data-lucide="check-circle-2"></i> Journal des commandes en direct</div>
+            <div class="info-item"><i data-lucide="check-circle-2"></i> Compteur de sessions actives</div>
+            <div class="info-item"><i data-lucide="check-circle-2"></i> Interface bleue, lisible, responsive</div>
+        </div>
+        <div style="margin-top:18px;padding:14px 16px;border-radius:14px;background:rgba(59,130,246,.08);border:1px solid rgba(96,165,250,.14);color:#bfdbfe;font-size:12.5px;line-height:1.7;">
+            <b style="color:#dbeafe;">Astuce :</b> pour tester les téléchargements musique, envoyez <span style="font-family:'JetBrains Mono',monospace;color:#93c5fd">*play</span> ou <span style="font-family:'JetBrains Mono',monospace;color:#93c5fd">*music</span> dans WhatsApp.
+        </div>
+    </div>
 </div>
 
 <footer class="footer">
     <i data-lucide="copyright"></i>
-    <span><b>MACHINE VB3</b> — Bot IA WhatsApp de nouvelle génération · 2026 Tous droits réservés</span>
+    <span><b>MACHINE VB3</b> — Bot IA WhatsApp de nouvelle génération · 2026</span>
 </footer>
 
 </main>
 
 <script src="/assets/theme.js"></script>
 <script>
+let lastCount = -1;
 document.addEventListener('mb:logs', (e) => {
     const logs = e.detail.logs;
     const count = Array.isArray(logs) ? logs.length : 0;
-    document.getElementById('cmdCount').textContent = count;
+    const el = document.getElementById('cmdCount');
+    if (count !== lastCount) {
+        lastCount = count;
+        const from = parseInt(el.textContent, 10) || 0;
+        const start = performance.now();
+        const dur = 500;
+        (function tick(now){
+            const p = Math.min((now - start) / dur, 1);
+            const ease = 1 - Math.pow(1 - p, 3);
+            el.textContent = Math.round(from + (count - from) * ease);
+            if (p < 1) requestAnimationFrame(tick); else el.textContent = count;
+        })(start);
+    }
 });
 
 MB.watchLogs('/log', 'console');
 </script>
-
 </body>
 </html>

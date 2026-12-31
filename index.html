@@ -1,40 +1,101 @@
 <!DOCTYPE html>
 <html lang="fr">
-
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#04040b">
-
+<meta name="theme-color" content="#0a1628">
 <title>MACHINE VB3 | Bot WhatsApp IA</title>
-<meta name="description" content="Bot WhatsApp nouvelle génération propulsé par l'IA. Automatisation, modération et outils média.">
+<meta name="description" content="MACHINE VB3 — Bot WhatsApp intelligent : IA, téléchargements média, modération et automatisation.">
 <meta property="og:title" content="MACHINE VB3 | Bot WhatsApp IA">
 <meta property="og:description" content="Bot WhatsApp nouvelle génération propulsé par l'IA. Automatisation, modération et outils média.">
 <meta property="og:type" content="website">
-
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/theme.css">
 <script src="https://unpkg.com/lucide@latest"></script>
+<style>
+/* Page-specific motion/layout */
+.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:center;margin:18px 0 10px}
+.hero-copy{text-align:left}
+.hero-copy .eyebrow{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;border:1px solid rgba(96,165,250,.28);background:rgba(59,130,246,.10);color:#bfdbfe;font-size:12px;font-weight:700;letter-spacing:.5px;margin-bottom:18px}
+.hero-copy .eyebrow .pulse{width:7px;height:7px;border-radius:50%;background:#60a5fa;box-shadow:0 0 0 6px rgba(96,165,250,.12);animation:pulseDot 1.8s infinite}
+.hero-copy h1{font-size:clamp(2.2rem,5.4vw,3.8rem);line-height:1.02;letter-spacing:-2px;margin-bottom:16px;background:linear-gradient(135deg,#eff6ff 0%,#bfdbfe 35%,#60a5fa 70%,#dbeafe 100%);background-size:220% auto;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:gradientMove 8s ease infinite}
+.hero-copy .lead{font-size:16px;line-height:1.8;color:var(--text-dim);max-width:600px}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.hero-metrics{display:flex;gap:18px;flex-wrap:wrap;margin-top:26px}
+.metric{padding:10px 0;min-width:110px}
+.metric .value{font-size:28px;font-weight:800;color:#eff6ff;letter-spacing:-1px;line-height:1}
+.metric .value span{color:#60a5fa}
+.metric .label{margin-top:6px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;font-weight:600}
+
+.hero-visual{position:relative;min-height:340px;display:flex;align-items:center;justify-content:center}
+.orb{position:absolute;border-radius:50%;filter:blur(2px);pointer-events:none}
+.orb-a{width:280px;height:280px;background:radial-gradient(circle at 35% 35%, rgba(147,197,253,.45), rgba(37,99,235,.18) 45%, rgba(37,99,235,0) 72%);top:8%;right:8%;animation:floaty 7s ease-in-out infinite}
+.orb-b{width:180px;height:180px;background:radial-gradient(circle at 35% 35%, rgba(96,165,250,.35), rgba(29,78,216,.10) 50%, rgba(29,78,216,0) 75%);bottom:8%;left:6%;animation:floaty 9s ease-in-out infinite reverse}
+.bot-card{
+  position:relative;width:min(100%,380px);padding:26px;border-radius:28px;
+  background:linear-gradient(180deg,rgba(17,30,56,.88),rgba(10,18,34,.92));
+  border:1px solid rgba(96,165,250,.28);
+  box-shadow:0 24px 70px rgba(0,0,0,.45), 0 0 0 1px rgba(147,197,253,.06) inset;
+  backdrop-filter:blur(14px);overflow:hidden;
+  transform:perspective(1000px) rotateY(-6deg) rotateX(3deg);
+  transition:transform .6s var(--ease), box-shadow .6s var(--ease);
+}
+.bot-card:hover{transform:perspective(1000px) rotateY(-2deg) rotateX(1deg) translateY(-6px);box-shadow:0 30px 90px rgba(0,0,0,.52),0 0 0 1px rgba(147,197,253,.10) inset}
+.bot-card::before{content:"";position:absolute;top:-40%;right:-20%;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle, rgba(96,165,250,.28), transparent 68%);pointer-events:none}
+.bot-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.bot-card-id{display:flex;align-items:center;gap:12px}
+.bot-avatar{width:48px;height:48px;border-radius:16px;background:linear-gradient(145deg,#3b82f6,#1d4ed8);display:flex;align-items:center;justify-content:center;color:#eff6ff;box-shadow:0 10px 24px rgba(37,99,235,.35)}
+.bot-avatar i,.bot-avatar svg{width:24px;height:24px}
+.bot-card-id h3{font-size:15px;font-weight:750;color:#eff6ff;margin-bottom:2px}
+.bot-card-id p{font-size:12px;color:var(--muted)}
+.live-dot{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border-radius:999px;background:rgba(52,211,153,.10);border:1px solid rgba(52,211,153,.22);color:#6ee7b7;font-size:11px;font-weight:700}
+.live-dot span{width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 0 4px rgba(52,211,153,.12);animation:pulseDot 1.8s infinite}
+.chat-lines{display:flex;flex-direction:column;gap:10px}
+.chat-line{max-width:88%;padding:11px 13px;border-radius:14px;font-size:12.5px;line-height:1.55;animation:fadeUp .7s var(--ease) both}
+.chat-line.user{align-self:flex-end;background:rgba(59,130,246,.22);border:1px solid rgba(96,165,250,.22);color:#dbeafe;border-bottom-right-radius:6px;animation-delay:.15s}
+.chat-line.bot{align-self:flex-start;background:rgba(15,23,42,.75);border:1px solid rgba(148,163,184,.14);color:#cbd5e1;border-bottom-left-radius:6px;animation-delay:.35s}
+.chat-line.bot b{color:#93c5fd}
+.chat-line.typing{display:inline-flex;gap:5px;align-items:center;width:fit-content;animation-delay:.55s}
+.chat-line.typing i{width:6px;height:6px;border-radius:50%;background:#60a5fa;opacity:.5;animation:typing 1.2s infinite}
+.chat-line.typing i:nth-child(2){animation-delay:.15s}.chat-line.typing i:nth-child(3){animation-delay:.3s}
+@keyframes typing{0%,80%,100%{transform:translateY(0);opacity:.35}40%{transform:translateY(-4px);opacity:1}}
+
+.marquee-wrap{margin:10px 0 0;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.marquee{display:flex;gap:10px;width:max-content;animation:marquee 28s linear infinite;padding:6px 0}
+.marquee:hover{animation-play-state:paused}
+.marquee-chip{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;background:rgba(15,28,53,.7);border:1px solid rgba(96,165,250,.16);color:#bfdbfe;font-size:12px;font-weight:600;white-space:nowrap}
+.marquee-chip .ic{color:#60a5fa;font-family:'JetBrains Mono',monospace;font-size:11px}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+.workflow{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:10px}
+.step{padding:22px;border-radius:20px;background:rgba(11,21,40,.55);border:1px solid rgba(96,165,250,.14);position:relative;overflow:hidden;transition:transform .35s var(--ease), border-color .3s, box-shadow .35s}
+.step:hover{transform:translateY(-6px);border-color:rgba(96,165,250,.32);box-shadow:0 18px 40px rgba(2,8,23,.35)}
+.step-num{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:10px;background:rgba(59,130,246,.16);border:1px solid rgba(96,165,250,.22);color:#93c5fd;font-size:12px;font-weight:800;margin-bottom:14px}
+.step h3{font-size:16px;color:#eff6ff;margin-bottom:6px;font-weight:700}
+.step p{font-size:13px;color:var(--text-dim);line-height:1.7}
+
+.cta-band{margin-top:28px;padding:26px 28px;border-radius:24px;background:linear-gradient(135deg,rgba(37,99,235,.22),rgba(14,165,233,.10) 50%,rgba(15,23,42,.2));border:1px solid rgba(96,165,250,.22);display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.cta-band h3{font-size:22px;color:#eff6ff;letter-spacing:-.5px;margin-bottom:4px}
+.cta-band p{color:var(--text-dim);font-size:14px}
+.cta-band .actions{margin:0}
+
+@media (max-width:980px){.hero-grid{grid-template-columns:1fr;gap:10px}.hero-copy{text-align:center}.hero-copy .lead{margin:0 auto}.hero-actions,.hero-metrics{justify-content:center}.hero-visual{min-height:300px;margin-top:10px}.bot-card{transform:none}.bot-card:hover{transform:translateY(-4px)}}
+@media (max-width:720px){.workflow{grid-template-columns:1fr}.cta-band{flex-direction:column;text-align:center}.cta-band .actions{justify-content:center}.hero-metrics{gap:10px}.metric{min-width:90px}}
+</style>
 </head>
-
 <body>
-
 <main class="panel">
 
-<!-- Barre supérieure -->
 <header class="topbar">
     <a class="brand" href="/">
         <span class="brand-mark"><i data-lucide="bot"></i></span>
         MACHINE <b>VB3</b>
     </a>
     <div class="topbar-right">
-        <span class="chip">
-            <i data-lucide="users"></i>
-            <b data-users>0</b>&nbsp;/&nbsp;<span data-max>4</span>&nbsp;connectés
-        </span>
+        <span class="chip"><i data-lucide="users"></i><b data-users>0</b>&nbsp;/&nbsp;<span data-max>4</span>&nbsp;connectés</span>
         <span class="status-badge offline" data-status="offline">
             <span class="status-dot"></span>
             <span data-status-text>Hors ligne</span>
@@ -42,124 +103,183 @@
     </div>
 </header>
 
-<!-- Hero -->
-<section class="hero reveal">
-    <div class="logo-icon">
-        <i data-lucide="bot"></i>
+<section class="hero-grid">
+    <div class="hero-copy reveal">
+        <div class="eyebrow"><span class="pulse"></span> BOT WHATSAPP IA · NOUVELLE GÉNÉRATION</div>
+        <h1>Votre WhatsApp,<br>en mode intelligent.</h1>
+        <p class="lead">MACHINE VB3 automatise vos discussions, télécharge vos médias, modère vos groupes et répond avec l'IA — le tout depuis WhatsApp.</p>
+        <div class="hero-actions">
+            <a href="/pair" class="btn btn-primary"><i data-lucide="link"></i> Associer avec un code</a>
+            <a href="/qr" class="btn btn-cyan"><i data-lucide="scan"></i> Scanner QR Code</a>
+            <button type="button" onclick="openAdmin()" class="btn btn-ghost"><i data-lucide="shield"></i> Administration</button>
+        </div>
+        <div class="hero-metrics">
+            <div class="metric"><div class="value"><span data-users>0</span><span>/</span><span data-max>4</span></div><div class="label">Sessions actives</div></div>
+            <div class="metric"><div class="value">IA<span>+</span></div><div class="label">Modèles intégrés</div></div>
+            <div class="metric"><div class="value">24<span>/</span>7</div><div class="label">Automatisation</div></div>
+        </div>
     </div>
-    <h1>MACHINE VB3</h1>
-    <p class="subtitle">
-        Bot WhatsApp nouvelle génération propulsé par l'IA.<br>
-        Automatisation des discussions, modération et outils média.
-    </p>
-    <div class="pill-row">
-        <span class="pill">Baileys</span>
-        <span class="pill">Gemini · GPT</span>
-        <span class="pill">Multi-comptes</span>
-        <span class="pill">Anti-spam</span>
+
+    <div class="hero-visual reveal d2">
+        <div class="orb orb-a"></div>
+        <div class="orb orb-b"></div>
+        <div class="bot-card">
+            <div class="bot-card-top">
+                <div class="bot-card-id">
+                    <div class="bot-avatar"><i data-lucide="bot"></i></div>
+                    <div>
+                        <h3>MACHINE VB3</h3>
+                        <p>Assistant WhatsApp</p>
+                    </div>
+                </div>
+                <div class="live-dot"><span></span>EN LIGNE</div>
+            </div>
+            <div class="chat-lines">
+                <div class="chat-line user">*play believer imagine dragons</div>
+                <div class="chat-line bot">🎵 <b>Believer</b> trouvé. Téléchargement en cours…</div>
+                <div class="chat-line user">*gpt Explique l'IA en 1 phrase</div>
+                <div class="chat-line bot">L'IA permet aux machines d'apprendre et de résoudre des tâches intelligemment.</div>
+                <div class="chat-line bot typing"><i></i><i></i><i></i></div>
+            </div>
+        </div>
     </div>
 </section>
 
-<!-- Actions -->
-<div class="buttons reveal d1">
-    <a href="/pair" class="btn btn-primary">
-        <i data-lucide="link"></i>
-        Associer avec un code
-    </a>
-    <a href="/qr" class="btn btn-cyan">
-        <i data-lucide="scan"></i>
-        Scanner QR Code
-    </a>
-    <button type="button" onclick="openAdmin()" class="btn btn-amber">
-        <i data-lucide="shield"></i>
-        Administration
-    </button>
+<div class="marquee-wrap reveal d2" aria-hidden="true">
+    <div class="marquee">
+        <span class="marquee-chip"><span class="ic">*</span>play / music</span>
+        <span class="marquee-chip"><span class="ic">*</span>video / ytmp4</span>
+        <span class="marquee-chip"><span class="ic">*</span>gpt · gemini · deepseek</span>
+        <span class="marquee-chip"><span class="ic">*</span>antibadword</span>
+        <span class="marquee-chip"><span class="ic">*</span>tagall · kick</span>
+        <span class="marquee-chip"><span class="ic">*</span>sticker · tts</span>
+        <span class="marquee-chip"><span class="ic">*</span>chatbot IA</span>
+        <span class="marquee-chip"><span class="ic">*</span>viewonce · vv</span>
+        <span class="marquee-chip"><span class="ic">*</span>play / music</span>
+        <span class="marquee-chip"><span class="ic">*</span>video / ytmp4</span>
+        <span class="marquee-chip"><span class="ic">*</span>gpt · gemini · deepseek</span>
+        <span class="marquee-chip"><span class="ic">*</span>antibadword</span>
+        <span class="marquee-chip"><span class="ic">*</span>tagall · kick</span>
+        <span class="marquee-chip"><span class="ic">*</span>sticker · tts</span>
+        <span class="marquee-chip"><span class="ic">*</span>chatbot IA</span>
+        <span class="marquee-chip"><span class="ic">*</span>viewonce · vv</span>
+    </div>
 </div>
 
-<!-- Fonctionnalités -->
 <div class="section-title reveal d2">
     <div class="section-label"><i data-lucide="sparkles"></i> Fonctionnalités</div>
-    <h2>Un bot complet</h2>
+    <h2>Tout ce qu'il faut, dans un seul bot</h2>
+    <p>Conçu pour être rapide, utile et fiable au quotidien sur WhatsApp.</p>
 </div>
 
-<div class="features reveal d2">
-    <article class="feature">
-        <div class="feature-icon blue"><i data-lucide="zap"></i></div>
-        <h3>Ultra rapide</h3>
-        <p>Automatisation instantanée de WhatsApp grâce à Baileys.</p>
+<div class="features">
+    <article class="feature reveal">
+        <div class="feature-icon blue"><i data-lucide="brain"></i></div>
+        <h3>Intelligence artificielle</h3>
+        <p>Discutez avec GPT, Gemini, DeepSeek, Llama et plus. Réponses rapides et contextuelles.</p>
     </article>
-    <article class="feature">
-        <div class="feature-icon cyan"><i data-lucide="brain"></i></div>
-        <h3>Réponses IA</h3>
-        <p>Conversations intelligentes propulsées par Gemini, GPT et plus.</p>
+    <article class="feature reveal">
+        <div class="feature-icon green"><i data-lucide="download-cloud"></i></div>
+        <h3>Téléchargements média</h3>
+        <p>Musique et vidéos YouTube via <code style="color:#93c5fd">*play</code>, <code style="color:#93c5fd">*music</code>, <code style="color:#93c5fd">*video</code> en quelques secondes.</p>
     </article>
-    <article class="feature">
-        <div class="feature-icon green"><i data-lucide="download"></i></div>
-        <h3>Outils Média</h3>
-        <p>Télécharger les médias à visionnage unique et convertir les fichiers.</p>
-    </article>
-    <article class="feature">
+    <article class="feature reveal">
         <div class="feature-icon red"><i data-lucide="shield-check"></i></div>
-        <h3>Modération</h3>
-        <p>Anti-badword, anti-link, réactions et gestion automatique des groupes.</p>
+        <h3>Modération de groupe</h3>
+        <p>Anti-badword, anti-link, kick, mute, tagall et gestion automatique des membres.</p>
+    </article>
+    <article class="feature reveal">
+        <div class="feature-icon cyan"><i data-lucide="wand-2"></i></div>
+        <h3>Outils créatifs</h3>
+        <p>Stickers, TTS, transcribe, view-once, effets texte et utilitaires pratiques.</p>
     </article>
 </div>
 
-<!-- Commandes -->
-<div class="section-title reveal d3">
+<div class="section-title reveal">
+    <div class="section-label"><i data-lucide="route"></i> Démarrage</div>
+    <h2>Connecté en 3 étapes</h2>
+    <p>Associez votre numéro et laissez MACHINE VB3 faire le reste.</p>
+</div>
+
+<div class="workflow">
+    <article class="step reveal">
+        <div class="step-num">01</div>
+        <h3>Choisissez une méthode</h3>
+        <p>Code d'appairage ou QR code — la méthode qui vous convient le mieux.</p>
+    </article>
+    <article class="step reveal d1">
+        <div class="step-num">02</div>
+        <h3>Associez WhatsApp</h3>
+        <p>Validez la connexion depuis votre téléphone en quelques secondes.</p>
+    </article>
+    <article class="step reveal d2">
+        <div class="step-num">03</div>
+        <h3>Utilisez les commandes</h3>
+        <p>Envoyez <code style="color:#93c5fd">*menu</code> dans WhatsApp et profitez de toutes les fonctions.</p>
+    </article>
+</div>
+
+<div class="section-title reveal">
     <div class="section-label"><i data-lucide="terminal"></i> Commandes</div>
-    <h2>Commandes du Bot</h2>
-    <p class="subtitle" style="margin-top:8px;">
-        Utilisez les commandes avec votre préfixe attribué lors de l'appairage.
-    </p>
+    <h2>Des commandes pour tout faire</h2>
+    <p>Un aperçu des catégories disponibles (préfixe configurable à l'appairage).</p>
 </div>
 
-<div class="features reveal d3">
-    <article class="feature">
-        <div class="feature-icon blue"><i data-lucide="settings"></i></div>
+<div class="features">
+    <article class="feature reveal">
+        <div class="feature-icon blue"><i data-lucide="settings-2"></i></div>
         <h3>Système</h3>
-        <p>help / menu · ping · sticker · groupinfo · transcribe · chatbot</p>
+        <p>help · menu · ping · alive · owner · joke · groupinfo</p>
     </article>
-    <article class="feature">
+    <article class="feature reveal">
         <div class="feature-icon red"><i data-lucide="shield"></i></div>
         <h3>Administration</h3>
-        <p>mute · unmute · tagall · delete · antibadword · kick · autodelete</p>
+        <p>ban · kick · mute · promote · demote · warn · antilink · antibadword</p>
     </article>
-    <article class="feature">
-        <div class="feature-icon orange"><i data-lucide="wrench"></i></div>
-        <h3>Outils</h3>
-        <p>tts · character · sand · matrix · emojimix · audit · codefix · osint</p>
-    </article>
-    <article class="feature">
+    <article class="feature reveal">
         <div class="feature-icon cyan"><i data-lucide="cpu"></i></div>
         <h3>Intelligence Artificielle</h3>
-        <p>gpt · gemini · deepseek · nano · cerebras · llama · hackbox</p>
+        <p>gpt · gemini · deepseek · llama · mistral · flux · sora</p>
     </article>
-    <article class="feature">
-        <div class="feature-icon green"><i data-lucide="download-cloud"></i></div>
-        <h3>Download</h3>
-        <p>play · music · video · ytmp4 · youtube · ytsearch</p>
+    <article class="feature reveal">
+        <div class="feature-icon green"><i data-lucide="music-4"></i></div>
+        <h3>Download / Média</h3>
+        <p>play · music · song · video · ytmp4 · instagram · tiktok · lyrics</p>
     </article>
-    <article class="feature">
-        <div class="feature-icon purple"><i data-lucide="gamepad-2"></i></div>
-        <h3>Games Center</h3>
-        <p>tictactoe · million · capital</p>
+    <article class="feature reveal">
+        <div class="feature-icon orange"><i data-lucide="image"></i></div>
+        <h3>Stickers & Images</h3>
+        <p>sticker · simage · remini · removebg · blur · crop · meme</p>
+    </article>
+    <article class="feature reveal">
+        <div class="feature-icon blue"><i data-lucide="gamepad-2"></i></div>
+        <h3>Fun & Jeux</h3>
+        <p>tictactoe · hangman · trivia · truth · dare · 8ball · compliment</p>
     </article>
 </div>
 
-<!-- Console -->
-<div class="console-wrapper reveal d4">
+<div class="cta-band reveal">
+    <div>
+        <h3>Prêt à lancer MACHINE VB3 ?</h3>
+        <p>Connectez votre numéro WhatsApp et démarrez en moins d'une minute.</p>
+    </div>
+    <div class="actions" style="margin:0">
+        <a href="/pair" class="btn btn-primary"><i data-lucide="rocket"></i> Commencer maintenant</a>
+    </div>
+</div>
+
+<div class="console-wrapper reveal">
     <div class="console-header">
-        <i data-lucide="terminal"></i>
-        Console de connexion
+        <i data-lucide="activity"></i>
+        Activité en direct
+        <span class="console-dot"></span>
     </div>
     <div class="console" id="console"></div>
 </div>
 
-<!-- Pied de page -->
 <footer class="footer">
     <i data-lucide="copyright"></i>
-    <span><b>MACHINE VB3</b> — Bot IA WhatsApp de nouvelle génération · 2026 Tous droits réservés</span>
+    <span><b>MACHINE VB3</b> — Bot IA WhatsApp de nouvelle génération · 2026</span>
 </footer>
 
 </main>
@@ -171,7 +291,6 @@ MB.watchLogs('/logs', 'console');
 function openAdmin(){
     const pass = prompt('Mot de passe administrateur');
     if(pass === null) return;
-
     if(pass === 'yanisael2007'){
         sessionStorage.setItem('adminAccess', 'ok');
         window.location.href = '/admin';
@@ -180,6 +299,5 @@ function openAdmin(){
     }
 }
 </script>
-
 </body>
 </html>

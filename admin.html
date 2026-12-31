@@ -1,85 +1,102 @@
 <!DOCTYPE html>
 <html lang="fr">
-
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#04040b">
-
+<meta name="theme-color" content="#0a1628">
 <title>MACHINE VB3 | Administration</title>
 <meta name="description" content="Panneau d'administration MACHINE VB3.">
-
 <script>
 if(sessionStorage.getItem('adminAccess') !== 'ok') window.location.replace('/');
 </script>
-
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/theme.css">
 <script src="https://unpkg.com/lucide@latest"></script>
+<style>
+.admin-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:8px}
+.admin-card{display:flex;gap:16px;align-items:flex-start;padding:22px;border-radius:22px;background:linear-gradient(180deg,rgba(17,30,56,.72),rgba(10,18,34,.78));border:1px solid rgba(96,165,250,.16);text-decoration:none;color:inherit;transition:transform .35s var(--ease), border-color .3s, box-shadow .35s;position:relative;overflow:hidden}
+.admin-card:hover{transform:translateY(-6px);border-color:rgba(96,165,250,.34);box-shadow:0 20px 45px rgba(2,8,23,.35)}
+.admin-card .ic{width:48px;height:48px;border-radius:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.admin-card .ic i,.admin-card .ic svg{width:22px;height:22px}
+.admin-card h3{font-size:17px;color:#eff6ff;margin-bottom:6px;font-weight:750;letter-spacing:-.2px}
+.admin-card p{font-size:13px;color:var(--text-dim);line-height:1.7}
+.admin-card .arrow{margin-left:auto;color:#60a5fa;opacity:.6;transition:transform .3s, opacity .3s;align-self:center}
+.admin-card:hover .arrow{transform:translateX(4px);opacity:1}
+.admin-card .arrow i,.admin-card .arrow svg{width:18px;height:18px}
+.admin-note{margin-top:22px;padding:16px 18px;border-radius:16px;background:rgba(59,130,246,.07);border:1px solid rgba(96,165,250,.14);color:#bfdbfe;font-size:13px;line-height:1.75;display:flex;gap:12px;align-items:flex-start}
+.admin-note i,.admin-note svg{width:18px;height:18px;color:#60a5fa;flex-shrink:0;margin-top:2px}
+@media (max-width:720px){.admin-grid{grid-template-columns:1fr}}
+</style>
 </head>
-
 <body>
-
 <main class="panel narrow">
 
 <header class="topbar">
     <div class="topbar-left">
         <a class="back-link" href="/"><i data-lucide="arrow-left"></i> Retour</a>
-        <a class="brand" href="/">
-            <span class="brand-mark"><i data-lucide="bot"></i></span>
-            MACHINE <b>VB3</b>
-        </a>
+        <a class="brand" href="/"><span class="brand-mark"><i data-lucide="bot"></i></span>MACHINE <b>VB3</b></a>
     </div>
-    <span class="status-badge offline" data-status="offline">
-        <span class="status-dot"></span>
-        <span data-status-text>Hors ligne</span>
-    </span>
+    <div class="topbar-right">
+        <span class="chip"><i data-lucide="users"></i><b data-users>0</b>&nbsp;/&nbsp;<span data-max>4</span></span>
+        <span class="status-badge offline" data-status="offline"><span class="status-dot"></span><span data-status-text>Hors ligne</span></span>
+    </div>
 </header>
 
-<section class="hero reveal">
+<section class="hero reveal" style="padding-bottom:10px;">
     <div class="logo-icon sm"><i data-lucide="shield"></i></div>
     <h1>Administration</h1>
-    <p class="subtitle">Gérez votre bot IA WhatsApp, visualisez les analyses et configurez les paramètres.</p>
+    <p class="subtitle">Gérez les utilisateurs connectés, surveillez l'activité et contrôlez votre bot MACHINE VB3.</p>
 </section>
 
-<div class="actions reveal d1">
-    <a href="/users" class="btn btn-primary btn-block">
-        <i data-lucide="users"></i>
-        Gérer les utilisateurs
+<div class="admin-grid">
+    <a href="/users" class="admin-card reveal d1">
+        <div class="ic" style="background:rgba(59,130,246,.14);color:#60a5fa;"><i data-lucide="users"></i></div>
+        <div>
+            <h3>Utilisateurs</h3>
+            <p>Voir les numéros connectés, leurs préfixes et déconnecter une session.</p>
+        </div>
+        <span class="arrow"><i data-lucide="arrow-right"></i></span>
     </a>
-    <a href="/visual" class="btn btn-cyan btn-block">
-        <i data-lucide="bar-chart-3"></i>
-        Visualiser les analyses
+
+    <a href="/visual" class="admin-card reveal d2">
+        <div class="ic" style="background:rgba(14,165,233,.14);color:#38bdf8;"><i data-lucide="bar-chart-3"></i></div>
+        <div>
+            <h3>Analyses & logs</h3>
+            <p>Suivre l'activité du bot en temps réel et consulter les commandes récentes.</p>
+        </div>
+        <span class="arrow"><i data-lucide="arrow-right"></i></span>
     </a>
-    <a href="/pair" class="btn btn-ghost btn-block">
-        <i data-lucide="link"></i>
-        Appairage par code
+
+    <a href="/pair" class="admin-card reveal d3">
+        <div class="ic" style="background:rgba(37,99,235,.14);color:#93c5fd;"><i data-lucide="key-round"></i></div>
+        <div>
+            <h3>Appairage par code</h3>
+            <p>Connecter un nouveau numéro WhatsApp avec un code d'association.</p>
+        </div>
+        <span class="arrow"><i data-lucide="arrow-right"></i></span>
     </a>
-    <a href="/qr" class="btn btn-ghost btn-block">
-        <i data-lucide="scan"></i>
-        Connexion par QR Code
+
+    <a href="/qr" class="admin-card reveal d4">
+        <div class="ic" style="background:rgba(56,189,248,.12);color:#7dd3fc;"><i data-lucide="qr-code"></i></div>
+        <div>
+            <h3>Connexion QR</h3>
+            <p>Afficher le QR code pour connecter un appareil via scan WhatsApp.</p>
+        </div>
+        <span class="arrow"><i data-lucide="arrow-right"></i></span>
     </a>
 </div>
 
-<div class="features reveal d2">
-    <article class="feature">
-        <div class="feature-icon blue"><i data-lucide="settings"></i></div>
-        <h3>Gestion complète</h3>
-        <p>Gérez les utilisateurs, les analyses et les paramètres de votre bot en toute simplicité.</p>
-    </article>
-    <article class="feature">
-        <div class="feature-icon green"><i data-lucide="lock"></i></div>
-        <h3>Sécurité renforcée</h3>
-        <p>Protégez votre bot et vos données avec des fonctionnalités de sécurité avancées.</p>
-    </article>
+<div class="admin-note reveal d4">
+    <i data-lucide="info"></i>
+    <div><b style="color:#dbeafe;">Conseil sécurité :</b> le mot de passe admin est actuellement vérifié côté navigateur. Pour un déploiement VPS public, ajoutez une protection côté serveur (auth réelle / reverse proxy).</div>
 </div>
 
 <footer class="footer">
     <i data-lucide="copyright"></i>
-    <span><b>MACHINE VB3</b> — Bot IA WhatsApp de nouvelle génération · 2026 Tous droits réservés</span>
+    <span><b>MACHINE VB3</b> — Bot IA WhatsApp de nouvelle génération · 2026</span>
 </footer>
 
 </main>

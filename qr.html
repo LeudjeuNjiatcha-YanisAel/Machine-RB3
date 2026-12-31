@@ -1,14 +1,11 @@
 <!DOCTYPE html>
 <html lang="fr">
-
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#04040b">
-
+<meta name="theme-color" content="#0a1628">
 <title>MACHINE VB3 | QR Code</title>
-<meta name="description" content="Scannez un QR Code pour connecter votre WhatsApp.">
-
+<meta name="description" content="Scannez un QR Code pour connecter votre WhatsApp à MACHINE VB3.">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,51 +13,100 @@
 <link rel="stylesheet" href="/assets/theme.css">
 <script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
 <script src="https://unpkg.com/lucide@latest"></script>
+<style>
+.qr-layout{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;margin-top:10px}
+.glass-card{padding:24px;border-radius:24px;background:linear-gradient(180deg,rgba(17,30,56,.72),rgba(10,18,34,.78));border:1px solid rgba(96,165,250,.18);box-shadow:0 16px 40px rgba(0,0,0,.22)}
+.card-kicker{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;color:#93c5fd;margin-bottom:14px}
+.card-kicker i,.card-kicker svg{width:14px;height:14px}
+.card-title{font-size:24px;color:#eff6ff;letter-spacing:-.8px;margin-bottom:8px;font-weight:800}
+.card-desc{color:var(--text-dim);font-size:14px;line-height:1.75;margin-bottom:20px}
+.qr-stage{display:flex;align-items:center;justify-content:center;min-height:300px;padding:24px;border-radius:20px;background:radial-gradient(ellipse at center, rgba(59,130,246,.10), rgba(2,6,23,.2) 70%);border:1px solid rgba(96,165,250,.12);position:relative;overflow:hidden}
+.qr-stage::before{content:"";position:absolute;inset:12px;border-radius:14px;border:1px dashed rgba(96,165,250,.14);pointer-events:none}
+.qr-stage canvas{border-radius:14px;background:#fff;padding:10px;box-shadow:0 18px 40px rgba(0,0,0,.35);animation:scaleIn .45s var(--ease) both}
+.qr-empty{text-align:center;color:var(--muted);padding:20px}
+.qr-empty .qr-empty-icon{width:72px;height:72px;margin:0 auto 16px;border-radius:20px;background:rgba(59,130,246,.10);border:1px solid rgba(96,165,250,.18);display:flex;align-items:center;justify-content:center;color:#60a5fa;animation:floaty 4s ease-in-out infinite}
+.qr-empty .qr-empty-icon i,.qr-empty .qr-empty-icon svg{width:32px;height:32px}
+.qr-empty p{color:#dbeafe;font-weight:600;margin-bottom:6px}
+.qr-empty small{font-size:12px;line-height:1.7;display:block;max-width:280px;margin:0 auto}
+.steps-mini{display:flex;flex-direction:column;gap:12px}
+.step-mini{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid rgba(96,165,250,.10)}
+.step-mini:last-child{border-bottom:none;padding-bottom:0}
+.step-mini .n{width:28px;height:28px;border-radius:9px;background:rgba(59,130,246,.16);border:1px solid rgba(96,165,250,.2);display:flex;align-items:center;justify-content:center;color:#93c5fd;font-size:11px;font-weight:800;flex-shrink:0}
+.step-mini p{font-size:13px;color:var(--text-dim);line-height:1.65}
+.step-mini b{color:#e2e8f0}
+.status-row{display:flex;align-items:center;gap:10px;margin-top:18px;padding:12px 14px;border-radius:12px;background:rgba(59,130,246,.06);border:1px solid rgba(96,165,250,.12);font-size:12.5px;color:#bfdbfe}
+.status-row .dot{width:8px;height:8px;border-radius:50%;background:#60a5fa;box-shadow:0 0 0 5px rgba(96,165,250,.12);animation:pulseDot 1.8s infinite;flex-shrink:0}
+@media (max-width:860px){.qr-layout{grid-template-columns:1fr}.qr-stage{min-height:260px}}
+</style>
 </head>
-
 <body>
-
-<main class="panel narrow">
+<main class="panel">
 
 <header class="topbar">
     <div class="topbar-left">
         <a class="back-link" href="/"><i data-lucide="arrow-left"></i> Retour</a>
-        <a class="brand" href="/">
-            <span class="brand-mark"><i data-lucide="bot"></i></span>
-            MACHINE <b>VB3</b>
-        </a>
+        <a class="brand" href="/"><span class="brand-mark"><i data-lucide="bot"></i></span>MACHINE <b>VB3</b></a>
     </div>
-    <span class="status-badge offline" data-status="offline">
-        <span class="status-dot"></span>
-        <span data-status-text>Hors ligne</span>
-    </span>
+    <span class="status-badge offline" data-status="offline"><span class="status-dot"></span><span data-status-text>Hors ligne</span></span>
 </header>
 
-<section class="hero reveal">
-    <div class="logo-icon sm"><i data-lucide="scan"></i></div>
-    <h1>QR WhatsApp</h1>
-    <p class="subtitle">Scannez ce QR Code avec WhatsApp : Paramètres → Appareils connectés → Connecter un appareil.</p>
+<section class="hero reveal" style="padding-bottom:10px;">
+    <div class="logo-icon sm"><i data-lucide="qr-code"></i></div>
+    <h1>Scanner le QR Code</h1>
+    <p class="subtitle">Connectez MACHINE VB3 en scannant le code depuis WhatsApp sur votre téléphone.</p>
 </section>
 
-<div id="qrBox" class="reveal d1" style="display:flex;justify-content:center;">
-    <div class="empty-state" style="width:100%;">
-        <i data-lucide="qr-code"></i>
-        <p>En attente du QR Code…</p>
-        <small>Le code apparaîtra dès qu'une session sera demandée.</small>
+<div class="qr-layout">
+    <div class="glass-card reveal d1">
+        <div class="card-kicker"><i data-lucide="scan-line"></i> QR Code en direct</div>
+        <h2 class="card-title">Scannez pour connecter</h2>
+        <p class="card-desc">Le QR code se rafraîchit automatiquement. Scannez-le dès qu'il apparaît.</p>
+
+        <div class="qr-stage" id="qrBox">
+            <div class="qr-empty">
+                <div class="qr-empty-icon"><i data-lucide="qr-code"></i></div>
+                <p>En attente du QR Code…</p>
+                <small>Le code apparaîtra ici dès qu'une session de connexion sera demandée.</small>
+            </div>
+        </div>
+
+        <div class="status-row"><span class="dot"></span><span id="qrStatusText">Vérification automatique du QR code…</span></div>
+    </div>
+
+    <div class="glass-card reveal d2">
+        <div class="card-kicker"><i data-lucide="list-checks"></i> Instructions</div>
+        <h2 class="card-title">Comment scanner</h2>
+        <p class="card-desc">Utilisez le téléphone où votre compte WhatsApp est déjà connecté.</p>
+
+        <div class="steps-mini">
+            <div class="step-mini">
+                <div class="n">01</div>
+                <p><b>Ouvrez WhatsApp</b><br>Allez dans les paramètres de l'application sur votre téléphone.</p>
+            </div>
+            <div class="step-mini">
+                <div class="n">02</div>
+                <p><b>Appareils connectés</b><br>Appuyez sur « Appareils connectés » puis sur « Connecter un appareil ».</p>
+            </div>
+            <div class="step-mini">
+                <div class="n">03</div>
+                <p><b>Scannez le code</b><br>Pointez la caméra vers le QR code affiché sur cette page.</p>
+            </div>
+        </div>
+
+        <div style="margin-top:22px;padding:14px 16px;border-radius:14px;background:rgba(59,130,246,.08);border:1px solid rgba(96,165,250,.14);color:#bfdbfe;font-size:12.5px;line-height:1.7;">
+            <b style="color:#dbeafe;">Pas de QR ?</b> Utilisez plutôt la <a href="/pair" style="color:#93c5fd;text-decoration:underline;">connexion par code d'appairage</a>.
+        </div>
     </div>
 </div>
 
-<div class="console-wrapper reveal d2">
-    <div class="console-header">
-        <i data-lucide="terminal"></i>
-        Console
-    </div>
+<div class="console-wrapper reveal d3">
+    <div class="console-header"><i data-lucide="activity"></i> Activité en direct <span class="console-dot"></span></div>
     <div class="console" id="console"></div>
 </div>
 
 <footer class="footer">
     <i data-lucide="copyright"></i>
-    <span><b>MACHINE VB3</b> — Bot IA WhatsApp de nouvelle génération · 2026 Tous droits réservés</span>
+    <span><b>MACHINE VB3</b> — Bot IA WhatsApp de nouvelle génération · 2026</span>
 </footer>
 
 </main>
@@ -74,11 +120,12 @@ let waitedForQR = false;
 
 function showEmpty(){
     document.getElementById('qrBox').innerHTML =
-        '<div class="empty-state" style="width:100%;">' +
-            '<i data-lucide="qr-code"></i>' +
+        '<div class="qr-empty">' +
+            '<div class="qr-empty-icon"><i data-lucide="qr-code"></i></div>' +
             '<p>En attente du QR Code…</p>' +
-            '<small>Le code apparaîtra dès qu\'une session sera demandée.</small>' +
+            '<small>Le code apparaîtra ici dès qu\'une session de connexion sera demandée.</small>' +
         '</div>';
+    document.getElementById('qrStatusText').textContent = 'En attente d\'un QR code…';
     MB.icons();
 }
 
@@ -92,9 +139,10 @@ async function loadQR(){
             if(currentQR !== null){
                 currentQR = null;
                 showEmpty();
-                MB.toast('QR Code expiré — nouvelle génération en cours', 'warning');
+                MB.toast('QR Code expiré — en attente d\'un nouveau code', 'warning');
             }else if(!waitedForQR){
                 waitedForQR = true;
+                document.getElementById('qrStatusText').textContent = 'Aucun QR pour le moment. Lancez une connexion ou utilisez le code d\'appairage.';
                 setTimeout(() => {
                     if(currentQR === null){
                         MB.toast('Aucun QR Code disponible — utilisez le code de liaison', 'info', 5000);
@@ -108,7 +156,7 @@ async function loadQR(){
         currentQR = data.qr;
 
         box.innerHTML = '';
-        QRCode.toCanvas(data.qr, {width:250, margin:1}, (err, canvas) => {
+        QRCode.toCanvas(data.qr, {width:260, margin:1, color:{dark:'#0a1628', light:'#ffffff'}}, (err, canvas) => {
             if(err || !canvas){
                 showEmpty();
                 MB.toast('Impossible d\'afficher le QR Code', 'error');
@@ -117,6 +165,7 @@ async function loadQR(){
             box.appendChild(canvas);
         });
 
+        document.getElementById('qrStatusText').textContent = 'QR code prêt — scannez-le maintenant.';
         MB.toast('QR Code prêt à scanner', 'success');
     }catch(e){}
 }
@@ -124,6 +173,5 @@ async function loadQR(){
 loadQR();
 setInterval(loadQR, 8000);
 </script>
-
 </body>
 </html>
