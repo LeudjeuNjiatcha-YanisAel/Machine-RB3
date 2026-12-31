@@ -5,7 +5,7 @@ statuses/
 cookies.json
 
 # Runtime / secrets
-sessions/
+sessions/*
 session/
 .session_restore_tmp/
 tmp/

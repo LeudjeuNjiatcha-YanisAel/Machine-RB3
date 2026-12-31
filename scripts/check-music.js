@@ -7,13 +7,13 @@ const dns = require('dns');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { spawnSync } = require('child_process');
 
 const rawSystemLookup = dns.lookup.bind(dns);
 require('../lib/dnsFallback').installDnsFallback();
 const { startDnsProxy } = require('../lib/dnsProxy');
 const { searchYouTube } = require('../lib/youtubeSearch');
 const downloadAudio = require('../lib/downloadAudio');
+const { resolveYtDlp } = require('../lib/ytDlp');
 
 async function checkCookieSession(cookieText) {
     const entries = cookieText.split(/\r?\n/)
@@ -57,8 +57,13 @@ async function main() {
     });
     console.log('DNS secours        :', fallbackDns);
 
-    const ytdlp = spawnSync('yt-dlp', ['--version'], { encoding: 'utf8' });
-    console.log('yt-dlp             :', ytdlp.status === 0 ? ytdlp.stdout.trim() : 'NON INSTALLÉ');
+    try {
+        const { cmd, prefix, version } = resolveYtDlp();
+        console.log('yt-dlp             :', version, `(${[cmd, ...prefix].join(' ')})`);
+    } catch (error) {
+        console.log('yt-dlp             :', error.message);
+    }
+    console.log('Node               :', process.version);
 
     const cookieSetting = process.env.YT_COOKIES?.trim();
     if (cookieSetting) {

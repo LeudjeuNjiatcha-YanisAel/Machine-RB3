@@ -1,6 +1,7 @@
 require('dns').setDefaultResultOrder('ipv4first');
 
 const { spawn } = require('child_process');
+const { resolveYtDlp } = require('../lib/ytDlp');
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
@@ -17,7 +18,9 @@ function formatDuration(seconds) {
 // =======================
 function getVideoInfo(url) {
     return new Promise((resolve, reject) => {
-        const yt = spawn('yt-dlp', ['--dump-json', '--no-playlist', '--no-warnings', url]);
+        const { cmd, prefix } = resolveYtDlp();
+        const yt = spawn(cmd, [...prefix, '--dump-json', '--no-playlist', '--no-warnings', url]);
+        yt.on('error', reject);
 
         let data = '';
         let errOut = '';
@@ -81,7 +84,9 @@ async function ytmp4(sock, chatId, message) {
 
         // Format: prefer mp4 video+audio merged; fallback to best mp4/best
         const format = `bv*[ext=mp4][height<=${quality}]+ba[ext=m4a]/b[ext=mp4][height<=${quality}]/bv*[height<=${quality}]+ba/b[height<=${quality}]/best`;
-        const yt = spawn('yt-dlp', [
+        const { cmd, prefix } = resolveYtDlp();
+        const yt = spawn(cmd, [
+            ...prefix,
             '-f', format,
             '--merge-output-format', 'mp4',
             '--no-playlist',
@@ -91,6 +96,7 @@ async function ytmp4(sock, chatId, message) {
         ]);
 
         let ytErr = '';
+        yt.on('error', e => { ytErr += e.message; }); // évite un crash du bot
         yt.stderr.on('data', d => {
             const t = d.toString();
             ytErr += t;
