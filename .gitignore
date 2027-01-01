@@ -15,3 +15,7 @@ data/*_userGroupData.json
 data/*_messageCount.json
 *.log
 *-player-script.js
+baileys_store.json
+data/237682441127_messageCount.json
+data/audit.json
+data/userGroupData.json
