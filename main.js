@@ -45,6 +45,7 @@ const { autoreadCommand,isAutoreadEnabled,handleAutoread } = require('./commands
 // Command imports
 const { tagAll, tagAdmins, tagNonAdmins, hideTag, tagAllAudio } = require('./commands/tagall');
 const helpCommand = require('./commands/help');
+const clearCommand = require('./commands/clear');
 const banCommand = require('./commands/ban');
 const { promoteCommand } = require('./commands/promote');
 const { demoteCommand } = require('./commands/demote');
@@ -415,6 +416,9 @@ async function handleMessages(sock,messageUpdate,printLog) {
         }
         const args = userMessage.split(/\s+/).slice(1);
         switch (true) { 
+            case userMessage === prefix+'clear':
+                await clearCommand(sock,chatId,message,isOwnerOrSudoCheck);
+                break;
             case userMessage.startsWith(prefix+'kick'):
                 const mentionedJidListKick = message.message.extendedTextMessage?.contextInfo?.mentionedJid || [];
                 await kickCommand(sock,chatId,senderId,mentionedJidListKick,message);

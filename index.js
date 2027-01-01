@@ -1,4 +1,10 @@
 require('./lib/dnsFallback').installDnsFallback();
+// libsignal affiche les sessions avec leurs CLÉS PRIVÉES : on ne les écrit pas dans les logs
+const consoleInfo = console.info
+console.info = (...args) => {
+    if (typeof args[0] === 'string' && /^(Closing|Opening|Removing old closed) session/.test(args[0])) return
+    consoleInfo(...args)
+}
 require('./settings')
 require('dotenv').config();
 const { Boom } = require('@hapi/boom')
@@ -36,6 +42,8 @@ const { PHONENUMBER_MCC } = require('@whiskeysockets/baileys/lib/Utils/generics'
 const { rmSync, existsSync } = require('fs')
 const { join } = require('path')
 const store = require('./lib/lightweight_store')
+const { trackSentMessages } = require('./lib/botMessages')
+const { createReconnector } = require('./lib/reconnect')
 
 store.readFromFile()
 const settings = require('./settings')
@@ -65,6 +73,11 @@ global.userPrefixes = userPrefixes
 let log = global.COMMAND_LOGS
 
 
+const reconnector = createReconnector({
+    start: number => startMachineBot(number),
+    sessionExists: number => fs.existsSync(`./sessions/${number}`)
+})
+
 async function startMachineBot(number){
 
 try{
@@ -81,6 +94,8 @@ try{
         connectTimeoutMs:60000,
         keepAliveIntervalMs:10000
     })
+    trackSentMessages(MachineBot, number)
+    reconnector.register(number, MachineBot)
 
     store.bind(MachineBot.ev)
     MachineBot.ev.on("creds.update",saveCreds)
@@ -143,6 +158,9 @@ try{
             addLog('🔄 Connexion à WhatsApp en cours...');
         }
 
+        // évènement d'un ancien socket déjà remplacé : on l'ignore
+        if(!reconnector.isCurrent(number, MachineBot)) return
+
         if(connection === "open"){
             addLog("✅ "+number+" connecté")
             addLog('🤖 Bot connecté avec succès !');
@@ -172,15 +190,13 @@ try{
                 addLog("❌ "+number+" deconnecté")
                 delete bots[number]
                 delete userPrefixes[number]
+                reconnector.forget(number)
                 try { fs.rmSync(sessionPath,{recursive:true,force:true}) } catch {}
             }
             else{
                 console.log("🔄 Reconnexion",number)
                 addLog("🔄 Reconnexion de "+number+"...")
-                setTimeout(()=>{
-                try{ MachineBot.end() }catch{}
-                startMachineBot(number)
-                },4000)
+                reconnector.schedule(number)
             }
 
         }
@@ -190,6 +206,7 @@ try{
 
     }catch(err){
         console.log("Erreur startMachineBot :",err)
+        reconnector.schedule(number)
 
     }
 

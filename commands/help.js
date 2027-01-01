@@ -43,6 +43,7 @@ _Tape une commande sans oublier le préfixe (${prefix})_
 │ 👮  ${prefix}admins
 │ ❌  ${prefix}kick
 │ 🗑️  ${prefix}autodelete on/off
+│ 🧹  ${prefix}clear          → Efface les messages du bot
 │ ⭐  ${prefix}sudo
 │ ✅  ${prefix}statusall on/off
 │ 🖼️  ${prefix}setpp
@@ -105,6 +106,7 @@ _Tape une commande sans oublier le préfixe (${prefix})_
         if (fs.existsSync(imagePath)) {
             const imageBuffer = fs.readFileSync(imagePath);
             await sock.sendMessage(chatId, {
+                image: imageBuffer,
                 caption: helpMessage
             }, { quoted: message });
         } else {

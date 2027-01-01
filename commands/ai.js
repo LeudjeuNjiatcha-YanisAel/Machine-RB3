@@ -94,7 +94,8 @@ async function transcribeAudio(buffer) {
 
 // Wisdom Gate s'appelle désormais WisGate (WISDOM_BASE_URL permet de changer d'adresse)
 const WISDOM_BASE_URL = process.env.WISDOM_BASE_URL || "https://api.wisgate.ai/v1";
-const WISDOM_BASE_URL_FALLBACK = "https://wisdom-gate.juheapi.com/v1";
+// L'ancienne adresse wisdom-gate.juheapi.com ne répondait plus : secours facultatif via .env
+const WISDOM_BASE_URL_FALLBACK = process.env.WISDOM_FALLBACK_URL;
 const wisdomKey = () => (process.env.WISDOM_API_KEY || process.env.WISDOM || '').trim();
 const wisdomBases = () => [WISDOM_BASE_URL, WISDOM_BASE_URL_FALLBACK].filter((v, i, a) => v && a.indexOf(v) === i);
 
@@ -106,7 +107,8 @@ const detail = err => {
     return cause ? `${err.message} [${cause.code || cause.message}]` : err?.message;
 };
 // Adresse injoignable : inutile d'y essayer les autres modèles
-const injoignable = err => err instanceof OpenAI.APIConnectionError;
+// (un délai dépassé concerne le modèle : on essaie quand même le suivant)
+const injoignable = err => err instanceof OpenAI.APIConnectionError && !(err instanceof OpenAI.APIConnectionTimeoutError);
 
 async function callDeepSeek(prompt) {
     const apiKey = wisdomKey();
@@ -114,8 +116,8 @@ async function callDeepSeek(prompt) {
 
     const models = [
         process.env.WISDOM_DEEPSEEK_MODEL,
-        "deepseek-r1",
-        "deepseek-v3"
+        "deepseek-v3",
+        "deepseek-r1"
     ].filter(Boolean);
 
     let lastErr;
@@ -160,7 +162,7 @@ async function generateNanoBanana(prompt) {
         try {
             const client = wisdomClient(apiKey, baseURL);
             const response = await client.images.generate({
-                model: "gemini-2.5-flash-image",
+                model: process.env.WISDOM_IMAGE_MODEL || "gemini-2.5-flash-image",
                 prompt: prompt,
                 size: "1024x1024"
             });
@@ -169,7 +171,7 @@ async function generateNanoBanana(prompt) {
             if (!image_base64) throw new Error("Réponse image vide");
             return Buffer.from(image_base64, "base64");
         } catch (err) {
-            lastErr = err;
+            lastErr = lastErr || err;
             console.error(`Nano Banana error (${baseURL}):`, detail(err));
         }
     }
@@ -271,7 +273,7 @@ async function callGPT5Nano(prompt) {
                     const content = completion.choices?.[0]?.message?.content;
                     if (content) return content;
                 } catch (err) {
-                    lastErr = err;
+                    lastErr = lastErr || err;
                     console.error(`Nano WisGate error (${baseURL}, ${model}):`, detail(err));
                     if (injoignable(err)) break;
                 }
@@ -557,7 +559,9 @@ async function aiCommand(sock, chatId, message) {
                 console.error("Nano Banana failed:", e.message);
 
                 return sock.sendMessage(chatId, {
-                    text: "❌ Impossible de générer l'image."
+                    text: /no access|plan/i.test(e.message)
+                        ? "❌ La génération d'image n'est pas incluse dans l'abonnement WisGate actuel."
+                        : "❌ Impossible de générer l'image."
                 }, { quoted: message });
             }
         }
