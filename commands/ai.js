@@ -98,6 +98,16 @@ const WISDOM_BASE_URL_FALLBACK = "https://wisdom-gate.juheapi.com/v1";
 const wisdomKey = () => (process.env.WISDOM_API_KEY || process.env.WISDOM || '').trim();
 const wisdomBases = () => [WISDOM_BASE_URL, WISDOM_BASE_URL_FALLBACK].filter((v, i, a) => v && a.indexOf(v) === i);
 
+// Pas de relance automatique du SDK (2 par défaut) et 45 s maximum par essai
+const wisdomClient = (apiKey, baseURL) => new OpenAI({ apiKey, baseURL, maxRetries: 0, timeout: 45000 });
+// "Connection error." ne dit rien : la vraie cause (ENOTFOUND, ECONNRESET...) est dans err.cause
+const detail = err => {
+    const cause = err?.cause?.cause || err?.cause;
+    return cause ? `${err.message} [${cause.code || cause.message}]` : err?.message;
+};
+// Adresse injoignable : inutile d'y essayer les autres modèles
+const injoignable = err => err instanceof OpenAI.APIConnectionError;
+
 async function callDeepSeek(prompt) {
     const apiKey = wisdomKey();
     if (!apiKey) throw new Error("WISDOM_API_KEY manquante");
@@ -110,7 +120,7 @@ async function callDeepSeek(prompt) {
 
     let lastErr;
     for (const baseURL of wisdomBases()) {
-        const client = new OpenAI({ apiKey, baseURL });
+        const client = wisdomClient(apiKey, baseURL);
         for (const model of models) {
             try {
                 const completion = await client.chat.completions.create({
@@ -131,8 +141,9 @@ async function callDeepSeek(prompt) {
                 const content = completion.choices?.[0]?.message?.content;
                 if (content) return content;
             } catch (err) {
-                lastErr = err;
-                console.error(`DeepSeek WisGate error (${baseURL}, ${model}):`, err.message);
+                lastErr = lastErr || err;
+                console.error(`DeepSeek WisGate error (${baseURL}, ${model}):`, detail(err));
+                if (injoignable(err)) break;
             }
         }
     }
@@ -147,7 +158,7 @@ async function generateNanoBanana(prompt) {
     let lastErr;
     for (const baseURL of wisdomBases()) {
         try {
-            const client = new OpenAI({ apiKey, baseURL });
+            const client = wisdomClient(apiKey, baseURL);
             const response = await client.images.generate({
                 model: "gemini-2.5-flash-image",
                 prompt: prompt,
@@ -159,7 +170,7 @@ async function generateNanoBanana(prompt) {
             return Buffer.from(image_base64, "base64");
         } catch (err) {
             lastErr = err;
-            console.error(`Nano Banana error (${baseURL}):`, err.message);
+            console.error(`Nano Banana error (${baseURL}):`, detail(err));
         }
     }
 
@@ -239,7 +250,7 @@ async function callGPT5Nano(prompt) {
 
         let lastErr;
         for (const baseURL of wisdomBases()) {
-            const client = new OpenAI({ apiKey, baseURL });
+            const client = wisdomClient(apiKey, baseURL);
             for (const model of models) {
                 try {
                     const completion = await client.chat.completions.create({
@@ -261,7 +272,8 @@ async function callGPT5Nano(prompt) {
                     if (content) return content;
                 } catch (err) {
                     lastErr = err;
-                    console.error(`Nano WisGate error (${baseURL}, ${model}):`, err.message);
+                    console.error(`Nano WisGate error (${baseURL}, ${model}):`, detail(err));
+                    if (injoignable(err)) break;
                 }
             }
         }
