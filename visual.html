@@ -3,15 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0a1628">
+<meta name="theme-color" content="#2a3bd6">
 <title>MACHINE VB3 | Analyses</title>
 <meta name="description" content="Analyses et activité en direct de MACHINE VB3.">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/theme.css?v=5">
-<script src="https://unpkg.com/lucide@latest"></script>
+<link rel="stylesheet" href="/assets/theme.css?v=7">
+<script src="/assets/vendor/lucide.min.js"></script>
 </head>
 <body>
 <main class="panel">
@@ -43,7 +40,7 @@
     <article class="stat-card">
       <div class="stat-top">
         <span class="stat-label">Commandes récentes</span>
-        <span class="stat-ic" style="background:rgba(34,211,238,.10);color:#22d3ee;border-color:rgba(34,211,238,.18)"><i data-lucide="terminal"></i></span>
+        <span class="stat-ic"><i data-lucide="terminal"></i></span>
       </div>
       <div class="stat-value"><span id="cmdCount" data-count-to="0">0</span></div>
       <p class="stat-hint">Entrées visibles dans le journal des commandes.</p>
@@ -52,21 +49,21 @@
     <article class="stat-card">
       <div class="stat-top">
         <span class="stat-label">État du service</span>
-        <span class="stat-ic" style="background:rgba(52,211,153,.10);color:#34d399;border-color:rgba(52,211,153,.18)"><i data-lucide="activity"></i></span>
+        <span class="stat-ic"><i data-lucide="activity"></i></span>
       </div>
-      <div class="stat-value" style="font-size:28px;letter-spacing:-.6px;"><span data-status-text>Hors ligne</span></div>
+      <div class="stat-value text"><span data-status-text>Hors ligne</span></div>
       <p class="stat-hint">Mise à jour automatique toutes les 3 secondes.</p>
     </article>
   </section>
 
   <section class="visual-split">
-    <div class="console-wrapper reveal" style="margin:0;">
+    <div class="console-wrapper reveal">
       <div class="console-header">
         <i data-lucide="scroll-text"></i>
         Journal des commandes
         <span class="console-dot"></span>
       </div>
-      <div class="console" id="console" style="height:340px;max-height:340px;"></div>
+      <div class="console tall" id="console"></div>
     </div>
 
     <div class="info-card reveal">
@@ -79,19 +76,18 @@
         <div class="info-item"><i data-lucide="check-circle-2"></i> Interface claire et responsive</div>
       </div>
       <div class="note">
-        <b>Test rapide musique :</b> envoie <span style="font-family:'JetBrains Mono',monospace;color:#93c5fd">*play nom_du_son</span> ou <span style="font-family:'JetBrains Mono',monospace;color:#93c5fd">*music nom_du_son</span> dans WhatsApp.
+        <b>Test rapide musique :</b> envoie <code>*play nom_du_son</code> ou <code>*music nom_du_son</code> dans WhatsApp.
       </div>
     </div>
   </section>
 
   <footer class="footer">
-    <i data-lucide="copyright"></i>
-    <span><b>MACHINE VB3</b> — Analyses & surveillance · 2026</span>
+    <span><b>MACHINE VB3</b> — Analyses & surveillance</span>
   </footer>
 
 </main>
 
-<script src="/assets/theme.js?v=5"></script>
+<script src="/assets/theme.js?v=7"></script>
 <script>
 let lastCount = -1;
 document.addEventListener('mb:logs', (e) => {
