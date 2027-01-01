@@ -3,15 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0a1628">
+<meta name="theme-color" content="#2a3bd6">
 <title>MACHINE VB3 | Bot WhatsApp IA</title>
 <meta name="description" content="MACHINE VB3 est un bot WhatsApp professionnel : IA, téléchargements, modération, automatisation et gestion multi-sessions.">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/theme.css?v=5">
-<script src="https://unpkg.com/lucide@latest"></script>
+<link rel="stylesheet" href="/assets/theme.css?v=7">
+<script src="/assets/vendor/lucide.min.js"></script>
 </head>
 <body>
 <main class="panel">
@@ -31,234 +28,74 @@
   </header>
 
   <section class="hero hero-grid">
-    <div class="hero-copy reveal">
-      <div class="eyebrow"><span class="dot"></span> Plateforme WhatsApp IA • Multi-sessions • Automatisation</div>
-      <h1>Le bot WhatsApp <span class="grad">professionnel</span> pour gérer, répondre et automatiser.</h1>
-      <p class="lead">
-        MACHINE VB3 centralise l’IA, les téléchargements média, la modération de groupe et les outils utiles dans une seule expérience WhatsApp rapide et fiable.
-        Conçu pour un usage réel : simple à connecter, puissant au quotidien.
-      </p>
-
+    <div class="hero-copy">
+      <h1>Votre WhatsApp répond, télécharge et modère.</h1>
+      <p class="lead">Reliez votre numéro à MACHINE VB3, puis envoyez une commande dans n’importe quelle discussion.</p>
       <div class="hero-actions">
         <a href="/pair" class="btn btn-primary"><i data-lucide="key-round"></i> Connecter avec un code</a>
-        <a href="/qr" class="btn btn-secondary"><i data-lucide="qr-code"></i> Scanner un QR Code</a>
+        <a href="/qr" class="btn btn-secondary"><i data-lucide="qr-code"></i> Scanner un QR code</a>
         <button type="button" class="btn btn-ghost" onclick="openAdmin()"><i data-lucide="shield"></i> Administration</button>
       </div>
-
-      <div class="hero-points">
-        <span class="hero-point"><i data-lucide="check-circle-2"></i>Connexion rapide</span>
-        <span class="hero-point"><i data-lucide="check-circle-2"></i>Commandes IA & médias</span>
-        <span class="hero-point"><i data-lucide="check-circle-2"></i>Gestion de groupe</span>
-      </div>
     </div>
-
-    <div class="hero-visual reveal">
-      <div class="hero-visual-grid"></div>
-      <div class="mock">
-        <div class="mock-top">
-          <div class="mock-brand">
-            <div class="mock-logo"><i data-lucide="bot"></i></div>
-            <div>
-              <h3>MACHINE VB3</h3>
-              <p>Assistant WhatsApp intelligent</p>
-            </div>
-          </div>
-          <span class="mock-pill">● En ligne</span>
-        </div>
-
-        <div class="mock-chat">
-          <div class="bubble user">
-            <div class="tag"><i data-lucide="music-4" style="width:12px;height:12px"></i> *play believer</div>
-            Télécharge la musique et envoie le fichier audio.
-          </div>
-          <div class="bubble bot">
-            <b>🎵 Audio prêt.</b><br>
-            Titre trouvé, téléchargement lancé, puis envoi sur WhatsApp avec qualité au choix.
-          </div>
-          <div class="bubble user">
-            <div class="tag"><i data-lucide="sparkles" style="width:12px;height:12px"></i> *gpt</div>
-            Résume ce message en 3 points.
-          </div>
-          <div class="bubble bot">
-            <b>Réponse IA générée.</b><br>
-            Le bot répond directement dans la conversation, avec le contexte du chat.
-          </div>
-        </div>
-
-        <div class="mock-stats">
-          <div class="mini">
-            <div class="k">Sessions</div>
-            <div class="v"><span data-users>0</span>/<span data-max>4</span></div>
-          </div>
-          <div class="mini">
-            <div class="k">IA</div>
-            <div class="v cyan"><span>Multi</span></div>
-          </div>
-          <div class="mini">
-            <div class="k">Disponibilité</div>
-            <div class="v green"><span>24/7</span></div>
-          </div>
-        </div>
+    <div class="phone" aria-label="Exemple de conversation avec le bot">
+      <div class="phone-head">
+        <span class="brand-mark"><i data-lucide="bot"></i></span>
+        <div>MACHINE VB3<small>Exemple de conversation</small></div>
       </div>
+      <div class="chat" id="demoChat"></div>
     </div>
   </section>
 
-  <section class="metrics reveal" aria-label="Aperçu des capacités">
-    <div class="metric-card">
-      <div class="label">Sessions actives</div>
-      <div class="value blue"><span data-users>0</span>/<span data-max>4</span></div>
-      <div class="note">Connexion multi-numéros sur le même serveur.</div>
-    </div>
-    <div class="metric-card">
-      <div class="label">Modules</div>
-      <div class="value violet">IA + Média</div>
-      <div class="note">Commandes utiles pour chat, groupe et contenu.</div>
-    </div>
-    <div class="metric-card">
-      <div class="label">Téléchargements</div>
-      <div class="value cyan">MP3 / MP4</div>
-      <div class="note">Musique et vidéo via commandes simples.</div>
-    </div>
-    <div class="metric-card">
-      <div class="label">Modération</div>
-      <div class="value green">Auto</div>
-      <div class="note">Outils pour garder vos groupes propres.</div>
-    </div>
-  </section>
+  <section class="slots reveal" id="slots" aria-label="Places du serveur"></section>
 
   <section class="section-head reveal">
-    <div class="section-kicker"><i data-lucide="sparkles"></i> Ce que fait le bot</div>
-    <h2>Une expérience complète, pas juste une démo.</h2>
-    <p>MACHINE VB3 regroupe les fonctions les plus demandées dans WhatsApp : répondre intelligemment, télécharger du contenu, gérer les groupes et automatiser les actions répétitives.</p>
+    <h2>Une commande, une action</h2>
+    <p>Tapez <code>*menu</code> dans WhatsApp pour voir la liste complète.</p>
   </section>
 
-  <section class="features">
-    <article class="feature reveal">
-      <div class="feature-icon blue"><i data-lucide="brain"></i></div>
-      <h3>Assistant IA intégré</h3>
-      <p>Posez des questions, générez des réponses, résumez ou traduisez directement depuis WhatsApp avec plusieurs modèles IA.</p>
-      <div class="meta">
-        <span class="tag"><code>*gpt</code></span>
-        <span class="tag"><code>*gemini</code></span>
-        <span class="tag"><code>*deepseek</code></span>
-      </div>
+  <section class="commands">
+    <article class="command reveal">
+      <h3>Poser une question</h3>
+      <p>Réponses, résumés et traductions avec plusieurs modèles d’IA.</p>
+      <div class="meta"><code>*gpt</code><code>*gemini</code><code>*llama</code></div>
     </article>
-
-    <article class="feature reveal">
-      <div class="feature-icon cyan"><i data-lucide="download"></i></div>
-      <h3>Téléchargement musique & vidéo</h3>
-      <p>Recherchez et récupérez des médias rapidement. La commande musique envoie un fichier audio prêt à écouter.</p>
-      <div class="meta">
-        <span class="tag"><code>*play</code></span>
-        <span class="tag"><code>*music</code></span>
-        <span class="tag"><code>*video</code></span>
-      </div>
+    <article class="command reveal">
+      <h3>Écouter et regarder</h3>
+      <p>Cherchez un titre et recevez le son ou la vidéo dans la discussion.</p>
+      <div class="meta"><code>*play</code><code>*music</code><code>*video</code></div>
     </article>
-
-    <article class="feature reveal">
-      <div class="feature-icon green"><i data-lucide="shield-check"></i></div>
-      <h3>Modération de groupe</h3>
-      <p>Automatisez la gestion des groupes : anti-spam, anti-link, anti-badword, avertissements et actions admin.</p>
-      <div class="meta">
-        <span class="tag"><code>*antilink</code></span>
-        <span class="tag"><code>*warn</code></span>
-        <span class="tag"><code>*kick</code></span>
-      </div>
+    <article class="command reveal">
+      <h3>Garder un groupe propre</h3>
+      <p>Liens et gros mots filtrés, avertissements et exclusions.</p>
+      <div class="meta"><code>*antilink</code><code>*warn</code><code>*kick</code></div>
     </article>
-
-    <article class="feature reveal">
-      <div class="feature-icon violet"><i data-lucide="wand-2"></i></div>
-      <h3>Outils créatifs & médias</h3>
-      <p>Stickers, conversion, transcription, images IA et utilitaires pratiques pour enrichir vos conversations.</p>
-      <div class="meta">
-        <span class="tag"><code>*sticker</code></span>
-        <span class="tag"><code>*tts</code></span>
-        <span class="tag"><code>*img</code></span>
-      </div>
+    <article class="command reveal">
+      <h3>Créer des médias</h3>
+      <p>Stickers, voix, images et transcription des vocaux.</p>
+      <div class="meta"><code>*sticker</code><code>*tts</code><code>*img</code></div>
     </article>
-
-    <article class="feature reveal">
-      <div class="feature-icon amber"><i data-lucide="settings-2"></i></div>
-      <h3>Configuration flexible</h3>
-      <p>Préfixe personnalisé, paramètres par session et commandes de gestion pour adapter le bot à votre usage.</p>
-      <div class="meta">
-        <span class="tag"><code>*setprefix</code></span>
-        <span class="tag"><code>*settings</code></span>
-        <span class="tag"><code>*mode</code></span>
-      </div>
-    </article>
-
-    <article class="feature reveal">
-      <div class="feature-icon rose"><i data-lucide="activity"></i></div>
-      <h3>Suivi & administration</h3>
-      <p>Interface web pour connecter les numéros, voir les utilisateurs connectés et suivre l’activité en temps réel.</p>
-      <div class="meta">
-        <span class="tag">Dashboard</span>
-        <span class="tag">Logs</span>
-        <span class="tag">Sessions</span>
-      </div>
+    <article class="command reveal">
+      <h3>Régler le bot</h3>
+      <p>Préfixe, mode et options propres à chaque session.</p>
+      <div class="meta"><code>*setprefix</code><code>*settings</code><code>*mode</code></div>
     </article>
   </section>
 
   <section class="section-head reveal">
-    <div class="section-kicker"><i data-lucide="route"></i> Démarrage simple</div>
-    <h2>Connectez votre numéro en quelques secondes.</h2>
-    <p>Pas de configuration compliquée. Choisissez une méthode de connexion, appairez le numéro, puis utilisez les commandes directement dans WhatsApp.</p>
+    <h2>Connexion en trois étapes</h2>
   </section>
 
-  <section class="steps">
-    <article class="step reveal">
-      <div class="step-num">01</div>
-      <h3>Choisissez la connexion</h3>
-      <p>Utilisez un <b style="color:#dbeafe">code d’appairage</b> ou scannez un <b style="color:#dbeafe">QR code</b> selon votre préférence.</p>
-    </article>
-    <article class="step reveal">
-      <div class="step-num">02</div>
-      <h3>Associez WhatsApp</h3>
-      <p>Validez la liaison depuis votre téléphone. La session est enregistrée pour rester prête à l’emploi.</p>
-    </article>
-    <article class="step reveal">
-      <div class="step-num">03</div>
-      <h3>Lancez les commandes</h3>
-      <p>Envoyez <span style="font-family:'JetBrains Mono',monospace;color:#93c5fd">*menu</span> ou <span style="font-family:'JetBrains Mono',monospace;color:#93c5fd">*play</span> et le bot répond immédiatement.</p>
-    </article>
-  </section>
-
-  <section class="section-head reveal">
-    <div class="section-kicker"><i data-lucide="layout-grid"></i> Pensé pour un usage réel</div>
-    <h2>Propre côté utilisateur, puissant côté admin.</h2>
-    <p>Le bot est conçu pour fonctionner sur un VPS avec une gestion claire des sessions, des commandes et des accès.</p>
-  </section>
-
-  <section class="split">
-    <div class="info-panel reveal">
-      <h3>Pour les utilisateurs</h3>
-      <p>Une prise en main rapide avec des commandes simples et utiles au quotidien.</p>
-      <div class="list">
-        <div class="list-item"><i data-lucide="message-square"></i><span>Réponses IA dans les discussions privées ou groupes.</span></div>
-        <div class="list-item cyan"><i data-lucide="music"></i><span>Téléchargement de musique et vidéo avec commandes directes.</span></div>
-        <div class="list-item green"><i data-lucide="image"></i><span>Stickers, médias, utilitaires et outils fun en un seul bot.</span></div>
-      </div>
-    </div>
-    <div class="info-panel reveal">
-      <h3>Pour l’administration</h3>
-      <p>Une vue claire pour connecter les numéros, surveiller l’activité et gérer les sessions.</p>
-      <div class="list">
-        <div class="list-item"><i data-lucide="users"></i><span>Visualisation des utilisateurs connectés et des slots disponibles.</span></div>
-        <div class="list-item violet"><i data-lucide="terminal"></i><span>Journal des commandes en direct pour suivre l’activité du bot.</span></div>
-        <div class="list-item green"><i data-lucide="shield"></i><span>Pages dédiées à l’appairage, QR code et administration.</span></div>
-      </div>
-    </div>
-  </section>
+  <ol class="steps">
+    <li class="step reveal"><h3>Choisir la méthode</h3><p>Code d’appairage ou QR code.</p></li>
+    <li class="step reveal"><h3>Relier WhatsApp</h3><p>Sur le téléphone, ouvrez « Appareils connectés » et validez.</p></li>
+    <li class="step reveal"><h3>Envoyer une commande</h3><p>Essayez <code>*menu</code> pour commencer.</p></li>
+  </ol>
 
   <section class="cta reveal">
-    <div>
-      <h3>Prêt à connecter MACHINE VB3 ?</h3>
-      <p>Associez votre numéro WhatsApp et commencez à utiliser les commandes IA, musique, vidéo et modération.</p>
-    </div>
-    <div class="hero-actions" style="margin-top:0">
-      <a href="/pair" class="btn btn-primary"><i data-lucide="rocket"></i> Démarrer maintenant</a>
-      <a href="/visual" class="btn btn-ghost"><i data-lucide="bar-chart-3"></i> Voir l’activité</a>
+    <h2>Prêt à connecter votre numéro&nbsp;?</h2>
+    <div class="hero-actions">
+      <a href="/pair" class="btn btn-primary">Connecter mon numéro</a>
+      <a href="/visual" class="btn btn-ghost">Voir l’activité</a>
     </div>
   </section>
 
@@ -272,13 +109,12 @@
   </section>
 
   <footer class="footer">
-    <i data-lucide="copyright"></i>
-    <span><b>MACHINE VB3</b> — Bot WhatsApp IA professionnel · 2026</span>
+    <span><b>MACHINE VB3</b> — Bot WhatsApp IA professionnel</span>
   </footer>
 
 </main>
 
-<script src="/assets/theme.js?v=5"></script>
+<script src="/assets/theme.js?v=7"></script>
 <script>
 MB.watchLogs('/logs', 'console');
 
