@@ -3,15 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0a1628">
+<meta name="theme-color" content="#2a3bd6">
 <title>MACHINE VB3 | Connexion par code</title>
 <meta name="description" content="Connectez votre WhatsApp à MACHINE VB3 avec un code d'appairage.">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/theme.css?v=5">
-<script src="https://unpkg.com/lucide@latest"></script>
+<link rel="stylesheet" href="/assets/theme.css?v=7">
+<script src="/assets/vendor/lucide.min.js"></script>
 </head>
 <body>
 <main class="panel narrow">
@@ -32,9 +29,8 @@
 
   <section class="page-grid">
     <div class="glass-card reveal">
-      <div class="card-kicker"><i data-lucide="smartphone"></i> Étape principale</div>
       <h2 class="card-title">Associer un numéro</h2>
-      <p class="card-desc">Format international sans le signe <b style="color:#eaf2ff">+</b>. Exemple : <span style="font-family:'JetBrains Mono',monospace;color:#93c5fd">2376xxxxxxxx</span></p>
+      <p class="card-desc">Format international sans le signe <b>+</b>. Exemple : <code>2376xxxxxxxx</code></p>
 
       <label class="field-label" for="number">Numéro WhatsApp</label>
       <div class="input-wrap">
@@ -60,7 +56,6 @@
     </div>
 
     <div class="glass-card reveal">
-      <div class="card-kicker"><i data-lucide="list-checks"></i> Instructions</div>
       <h2 class="card-title">Comment connecter</h2>
       <p class="card-desc">Suivez ces étapes sur le téléphone qui possède le numéro WhatsApp à connecter.</p>
 
@@ -95,13 +90,12 @@
   </section>
 
   <footer class="footer">
-    <i data-lucide="copyright"></i>
-    <span><b>MACHINE VB3</b> — Connexion WhatsApp sécurisée · 2026</span>
+    <span><b>MACHINE VB3</b> — Connexion WhatsApp sécurisée</span>
   </footer>
 
 </main>
 
-<script src="/assets/theme.js?v=5"></script>
+<script src="/assets/theme.js?v=7"></script>
 <script>
 MB.watchLogs('/logs', 'console');
 
@@ -125,9 +119,9 @@ async function connectBot(){
 
     if(data.code){
       document.getElementById('pairCode').innerHTML =
-        '<div class="code-placeholder" style="margin-bottom:4px;color:#93c5fd;font-weight:700;letter-spacing:.5px;text-transform:uppercase;font-size:11px;">Votre code d’appairage</div>' +
+        '<div class="code-label">Votre code d’appairage</div>' +
         '<div class="code-value">' + MB.escapeHtml(data.code) + '</div>' +
-        '<div class="code-meta">Préfixe utilisateur : <b style="color:#eaf2ff">' + MB.escapeHtml(data.prefix || '*') + '</b></div>';
+        '<div class="code-meta">Préfixe utilisateur : <b>' + MB.escapeHtml(data.prefix || '*') + '</b></div>';
       MB.toast("Code d'association généré", 'success');
     }else{
       MB.toast(data.message || 'Erreur de connexion', 'error');
