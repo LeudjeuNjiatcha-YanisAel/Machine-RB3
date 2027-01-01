@@ -43,6 +43,7 @@
       const res = await fetch('/status', { cache: 'no-store' });
       const data = await res.json();
       MB.data = applyStatus(data);
+      slots(data);
       document.dispatchEvent(new CustomEvent('mb:status', { detail: data }));
     } catch (e) {}
     return MB.data;
@@ -79,6 +80,60 @@
       renderLogs(box, data);
       document.dispatchEvent(new CustomEvent('mb:logs', { detail: { url, logs: data } }));
     } catch (e) {}
+  }
+
+  // Les places du serveur (page d'accueil), mises à jour à chaque /status
+  function slots(data) {
+    const box = document.getElementById('slots');
+    if (!box) return;
+    const max = (data && data.max) || 4;
+    const used = (data && data.users) || 0;
+    if (box.children.length !== max) {
+      box.innerHTML = Array.from({ length: max }, (_, i) =>
+        '<div class="slot"><b>' + (i + 1) + '</b><span></span></div>').join('');
+    }
+    Array.from(box.children).forEach((el, i) => {
+      el.classList.toggle('on', i < used);
+      el.lastElementChild.textContent = i < used ? 'Occupée' : 'Place libre';
+    });
+  }
+
+  // La conversation d'exemple de l'accueil
+  function demoChat() {
+    const box = document.getElementById('demoChat');
+    if (!box) return;
+    const script = [
+      ['*play believer', '🎵 Titre trouvé, voici l\'audio.'],
+      ['*llama explique le DNS', 'Le DNS traduit un nom de site en adresse IP.'],
+      ['*sticker', '✨ Ton image est devenue un sticker.'],
+      ['*antilink on', '🛡️ Les liens sont maintenant filtrés.']
+    ];
+    const add = (cls, text) => {
+      const el = document.createElement('div');
+      el.className = 'bubble ' + cls;
+      el.textContent = text;
+      box.appendChild(el);
+      while (box.children.length > 8) box.firstChild.remove();
+      return el;
+    };
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      script.slice(0, 3).forEach(([q, a]) => { add('user', q); add('bot', a); });
+      return;
+    }
+    const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+    (async () => {
+      for (let i = 0; ; i++) {
+        const [question, answer] = script[i % script.length];
+        add('user', question);
+        await wait(600);
+        const dots = add('bot typing', '');
+        dots.innerHTML = '<i></i><i></i><i></i>';
+        await wait(1100);
+        dots.remove();
+        add('bot', answer);
+        await wait(2000);
+      }
+    })();
   }
 
   let revealObserver;
@@ -159,6 +214,8 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     reveal(document);
+    slots();
+    demoChat();
     icons();
     if ($('[data-status]')) MB.watchStatus();
     // Re-render icons once after fonts/icons settle

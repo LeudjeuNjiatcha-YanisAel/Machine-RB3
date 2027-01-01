@@ -14,6 +14,7 @@
     "install:force": "npm install --force",
     "test": "node --test tests/music.test.js",
     "check:music": "node scripts/check-music.js",
+    "check:ia": "node scripts/check-ia.js",
     "docker:build": "docker build -t docker run -e SESSION_ID=$SESSION_ID knightbot"
   },
   "keywords": [

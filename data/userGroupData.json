@@ -10,6 +10,14 @@
     "120363429988250759@g.us": {
       "enabled": false,
       "action": "delete"
+    },
+    "120363343877752550@g.us": {
+      "enabled": false,
+      "action": "delete"
+    },
+    "120363420004396229@g.us": {
+      "enabled": false,
+      "action": "delete"
     }
   }
 }

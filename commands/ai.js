@@ -34,9 +34,10 @@ async function callMetaAI(prompt) {
 
     const models = [
         process.env.GROQ_MODEL,
-        "llama-3.3-70b-versatile",
-        "llama-3.1-8b-instant",
-        "gemma2-9b-it"
+        // Les anciens modèles Llama ont été retirés par Groq le 16/08/2026
+        "openai/gpt-oss-120b",
+        "openai/gpt-oss-20b",
+        "qwen/qwen3.8-27b"
     ].filter(Boolean);
 
     let lastErr;
@@ -91,11 +92,15 @@ async function transcribeAudio(buffer) {
     }
 }
 
+// Wisdom Gate s'appelle désormais WisGate (WISDOM_BASE_URL permet de changer d'adresse)
+const WISDOM_BASE_URL = process.env.WISDOM_BASE_URL || "https://api.wisgate.ai/v1";
+const wisdomKey = () => process.env.WISDOM_API_KEY || process.env.WISDOM;
+
 async function callDeepSeek(prompt) {
     try {
         const client = new OpenAI({
-            apiKey: process.env.WISDOM_API_KEY,
-            baseURL: "https://wisdom-gate.juheapi.com/v1" // endpoint correct
+            apiKey: wisdomKey(),
+            baseURL: WISDOM_BASE_URL
         });
 
         const completion = await client.chat.completions.create({
@@ -125,8 +130,8 @@ async function generateNanoBanana(prompt) {
     try {
 
         const client = new OpenAI({
-            apiKey: process.env.WISDOM_API_KEY,
-            baseURL: "https://wisdom-gate.juheapi.com/v1"
+            apiKey: wisdomKey(),
+            baseURL: WISDOM_BASE_URL
         });
 
         const response = await client.images.generate({
@@ -209,7 +214,7 @@ async function callGPT5Nano(prompt) {
 
         const client = new OpenAI({
             apiKey,
-            baseURL: "https://wisdom-gate.juheapi.com/v1"
+            baseURL: WISDOM_BASE_URL
         });
 
         const models = [
@@ -338,7 +343,9 @@ async function aiCommand(sock, chatId, message) {
             }
 
         const parts = text.trim().split(' ');
-        const command = parts[0].toLowerCase(); 
+        // main.js a déjà vérifié le préfixe de la session (*, !, #, $...) :
+        // on le remplace par "*" pour que les comparaisons ci-dessous fonctionnent partout
+        const command = '*' + parts[0].slice(1).toLowerCase();
         const query = parts.slice(1).join(' ').trim();
 
         if (!query && command !== '*transcribe') {

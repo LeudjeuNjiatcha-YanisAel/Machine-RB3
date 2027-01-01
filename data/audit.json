@@ -11057,6 +11057,60 @@
       "sender": "150899984969910@lid",
       "time": "2026-10-03T18:17:02.404Z",
       "messageType": "senderKeyDistributionMessage"
+    },
+    {
+      "from": "120363343877752550@g.us",
+      "sender": "99119909617844@lid",
+      "time": "2026-12-31T11:08:50.198Z",
+      "messageType": "messageContextInfo"
+    },
+    {
+      "from": "120363343877752550@g.us",
+      "sender": "34347558133923@lid",
+      "time": "2026-12-31T11:08:54.512Z",
+      "messageType": "senderKeyDistributionMessage"
+    },
+    {
+      "from": "120363343877752550@g.us",
+      "sender": "120363343877752550@g.us",
+      "time": "2026-12-31T11:08:57.709Z",
+      "messageType": "messageContextInfo"
+    },
+    {
+      "from": "120363343877752550@g.us",
+      "sender": "191289287012414@lid",
+      "time": "2026-12-31T11:09:52.283Z",
+      "messageType": "senderKeyDistributionMessage"
+    },
+    {
+      "from": "120363343877752550@g.us",
+      "sender": "220259109842966@lid",
+      "time": "2026-12-31T11:41:53.301Z",
+      "messageType": "senderKeyDistributionMessage"
+    },
+    {
+      "from": "120363343877752550@g.us",
+      "sender": "240849501864152@lid",
+      "time": "2026-12-31T12:14:45.499Z",
+      "messageType": "senderKeyDistributionMessage"
+    },
+    {
+      "from": "120363343877752550@g.us",
+      "sender": "240849501864152@lid",
+      "time": "2026-12-31T12:15:11.579Z",
+      "messageType": "messageContextInfo"
+    },
+    {
+      "from": "120363420004396229@g.us",
+      "sender": "246178952265940@lid",
+      "time": "2026-12-31T12:17:48.600Z",
+      "messageType": "senderKeyDistributionMessage"
+    },
+    {
+      "from": "120363420004396229@g.us",
+      "sender": "246178952265940@lid",
+      "time": "2026-12-31T12:18:36.367Z",
+      "messageType": "extendedTextMessage"
     }
   ],
   "commands": [
@@ -12625,6 +12679,78 @@
       "from": "120363424570211579@g.us",
       "sender": "136966976892958@lid",
       "time": "2026-10-03T18:15:04.924Z"
+    },
+    {
+      "command": "*ping",
+      "from": "136966976892958@lid",
+      "sender": "136966976892958@lid",
+      "time": "2026-12-31T11:08:53.557Z"
+    },
+    {
+      "command": "*antibadword",
+      "from": "136966976892958@lid",
+      "sender": "136966976892958@lid",
+      "time": "2026-12-31T11:09:11.577Z"
+    },
+    {
+      "command": "*music",
+      "from": "136966976892958@lid",
+      "sender": "136966976892958@lid",
+      "time": "2026-12-31T11:09:24.117Z"
+    },
+    {
+      "command": "*play",
+      "from": "136966976892958@lid",
+      "sender": "136966976892958@lid",
+      "time": "2026-12-31T11:10:26.847Z"
+    },
+    {
+      "command": "*ping",
+      "from": "136966976892958@lid",
+      "sender": "136966976892958@lid",
+      "time": "2026-12-31T11:17:19.816Z"
+    },
+    {
+      "command": "*music",
+      "from": "136966976892958@lid",
+      "sender": "136966976892958@lid",
+      "time": "2026-12-31T11:23:37.588Z"
+    },
+    {
+      "command": "*ping",
+      "from": "136966976892958@lid",
+      "sender": "136966976892958@lid",
+      "time": "2026-12-31T11:50:50.223Z"
+    },
+    {
+      "command": "*music",
+      "from": "136966976892958@lid",
+      "sender": "136966976892958@lid",
+      "time": "2026-12-31T11:50:57.057Z"
+    },
+    {
+      "command": "*mode",
+      "from": "136966976892958@lid",
+      "sender": "136966976892958@lid",
+      "time": "2026-12-31T12:11:30.109Z"
+    },
+    {
+      "command": "*ping",
+      "from": "136966976892958@lid",
+      "sender": "136966976892958@lid",
+      "time": "2026-12-31T12:11:34.689Z"
+    },
+    {
+      "command": "*music",
+      "from": "136966976892958@lid",
+      "sender": "136966976892958@lid",
+      "time": "2026-12-31T12:11:43.487Z"
+    },
+    {
+      "command": "*play",
+      "from": "136966976892958@lid",
+      "sender": "136966976892958@lid",
+      "time": "2026-12-31T12:14:15.497Z"
     }
   ],
   "botMessages": [
