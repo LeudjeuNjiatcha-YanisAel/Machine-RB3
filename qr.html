@@ -3,16 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0a1628">
+<meta name="theme-color" content="#2a3bd6">
 <title>MACHINE VB3 | Connexion QR</title>
 <meta name="description" content="Scannez un QR code pour connecter votre WhatsApp à MACHINE VB3.">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/theme.css?v=5">
-<script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
-<script src="https://unpkg.com/lucide@latest"></script>
+<link rel="stylesheet" href="/assets/theme.css?v=7">
+<script src="/assets/vendor/qrcode.min.js"></script>
+<script src="/assets/vendor/lucide.min.js"></script>
 </head>
 <body>
 <main class="panel narrow">
@@ -33,7 +30,6 @@
 
   <section class="page-grid">
     <div class="glass-card reveal">
-      <div class="card-kicker"><i data-lucide="scan-line"></i> QR en direct</div>
       <h2 class="card-title">Scanner pour connecter</h2>
       <p class="card-desc">Quand un QR code est disponible, il s’affiche ici. Scannez-le rapidement depuis WhatsApp.</p>
 
@@ -49,7 +45,6 @@
     </div>
 
     <div class="glass-card reveal">
-      <div class="card-kicker"><i data-lucide="list-checks"></i> Instructions</div>
       <h2 class="card-title">Comment scanner</h2>
       <p class="card-desc">Utilisez le téléphone où votre compte WhatsApp est déjà connecté.</p>
 
@@ -84,13 +79,12 @@
   </section>
 
   <footer class="footer">
-    <i data-lucide="copyright"></i>
-    <span><b>MACHINE VB3</b> — Connexion WhatsApp sécurisée · 2026</span>
+    <span><b>MACHINE VB3</b> — Connexion WhatsApp sécurisée</span>
   </footer>
 
 </main>
 
-<script src="/assets/theme.js?v=5"></script>
+<script src="/assets/theme.js?v=7"></script>
 <script>
 MB.watchLogs('/logs', 'console');
 
@@ -135,7 +129,7 @@ async function loadQR(){
     currentQR = data.qr;
 
     box.innerHTML = '';
-    QRCode.toCanvas(data.qr, {width:260, margin:1, color:{dark:'#0a1628', light:'#ffffff'}}, (err, canvas) => {
+    QRCode.toCanvas(data.qr, {width:260, margin:1, color:{dark:'#0c1248', light:'#ffffff'}}, (err, canvas) => {
       if(err || !canvas){
         showEmpty();
         MB.toast('Impossible d\'afficher le QR Code', 'error');
