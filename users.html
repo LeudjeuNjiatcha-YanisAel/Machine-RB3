@@ -3,15 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0a1628">
+<meta name="theme-color" content="#2a3bd6">
 <title>MACHINE VB3 | Utilisateurs</title>
 <meta name="description" content="Gestion des utilisateurs connectés à MACHINE VB3.">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/theme.css?v=5">
-<script src="https://unpkg.com/lucide@latest"></script>
+<link rel="stylesheet" href="/assets/theme.css?v=7">
+<script src="/assets/vendor/lucide.min.js"></script>
 </head>
 <body>
 <main class="panel narrow">
@@ -41,8 +38,7 @@
   <div id="usersContainer" class="reveal"></div>
 
   <footer class="footer">
-    <i data-lucide="copyright"></i>
-    <span><b>MACHINE VB3</b> — Gestion des utilisateurs · 2026</span>
+    <span><b>MACHINE VB3</b> — Gestion des utilisateurs</span>
   </footer>
 
 </main>
@@ -60,7 +56,7 @@
   </div>
 </div>
 
-<script src="/assets/theme.js?v=5"></script>
+<script src="/assets/theme.js?v=7"></script>
 <script>
 const MAX_FALLBACK = 4;
 let selectedNumber = null;
@@ -82,7 +78,7 @@ function renderUsers(data){
           <div class="user-avatar"><i data-lucide="user"></i></div>
           <div class="user-details">
             <h3><span class="user-index">#${i + 1}</span> Utilisateur connecté</h3>
-            <p>Numéro : <b style="color:#eaf2ff">${MB.escapeHtml(user.number)}</b></p>
+            <p>Numéro : <b>${MB.escapeHtml(user.number)}</b></p>
             <p class="prefix">Préfixe : ${MB.escapeHtml(user.prefix || '*')}</p>
           </div>
         </div>
@@ -92,7 +88,7 @@ function renderUsers(data){
       </div>`;
     }else{
       html += `
-      <div class="user-card" style="opacity:.72;">
+      <div class="user-card empty">
         <div class="user-info">
           <div class="user-avatar empty"><i data-lucide="user-plus"></i></div>
           <div class="user-details">
@@ -100,7 +96,7 @@ function renderUsers(data){
             <p>Aucun utilisateur connecté sur ce slot.</p>
           </div>
         </div>
-        <a href="/pair" class="btn-mini" style="text-decoration:none;background:rgba(59,130,246,.10);border-color:rgba(96,165,250,.2);color:#bfdbfe;">
+        <a href="/pair" class="btn-mini">
           <i data-lucide="plus"></i> Connecter
         </a>
       </div>`;
