@@ -1,6 +1,4 @@
 const settings = require('../settings');
-const fs = require('fs');
-const path = require('path');
 
 async function helpCommand(sock,chatId,message,prefix) {
     const jid = message.key.participant || message.key.remoteJid;
@@ -91,30 +89,19 @@ _Tape une commande sans oublier le préfixe (${prefix})_
 ╰═════════════════
 
 ╭━━━━━━━━━━━━━━━━━━━━━━━╮
-┃ 💀 ${settings.botName || 'MachineBot-RB3'}
+┃ 💀 ${settings.botName || 'MachineBot'}
 ┃  Rapide • 🔒 Sécurisé • Intelligent
 ┃ 💀 Nous Sommes _*Anonymes*_
 ┃ 🔥 Nous Sommes La _*FSOCIETY*_
 ╰━━━━━━━━━━━━━━━━━━━━━━━╯
 🌐 *Site Web*  
-📁 Cliquer ici : https://machine-rb3-sx04.onrender.com
+📁 Cliquer ici : https://machinebot.duckdns.org
 `;
 
     try {
-        const imagePath = path.join(__dirname, '../assets/bot_image.jpeg');
-        
-        if (fs.existsSync(imagePath)) {
-            const imageBuffer = fs.readFileSync(imagePath);
-            await sock.sendMessage(chatId, {
-                image: imageBuffer,
-                caption: helpMessage
-            }, { quoted: message });
-        } else {
-            await sock.sendMessage(chatId, { text: helpMessage });
-        }
+        await sock.sendMessage(chatId, { text: helpMessage }, { quoted: message });
     } catch (error) {
         console.error('Error in help command:', error);
-        await sock.sendMessage(chatId, { text: helpMessage });
     }
 }
 
