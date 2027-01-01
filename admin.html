@@ -3,18 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0a1628">
+<meta name="theme-color" content="#2a3bd6">
 <title>MACHINE VB3 | Administration</title>
 <meta name="description" content="Panneau d'administration MACHINE VB3.">
 <script>
 if(sessionStorage.getItem('adminAccess') !== 'ok') window.location.replace('/');
 </script>
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/theme.css?v=5">
-<script src="https://unpkg.com/lucide@latest"></script>
+<link rel="stylesheet" href="/assets/theme.css?v=7">
+<script src="/assets/vendor/lucide.min.js"></script>
 </head>
 <body>
 <main class="panel narrow">
@@ -36,7 +33,7 @@ if(sessionStorage.getItem('adminAccess') !== 'ok') window.location.replace('/');
     <p class="lead">Pilotez MACHINE VB3 depuis une interface claire : sessions, connexion des numéros et suivi d’activité.</p>
   </section>
 
-  <section class="metrics reveal" style="grid-template-columns:repeat(3,1fr);margin-top:10px;">
+  <section class="metrics reveal">
     <div class="metric-card">
       <div class="label">Sessions</div>
       <div class="value blue"><span data-users>0</span>/<span data-max>4</span></div>
@@ -54,15 +51,14 @@ if(sessionStorage.getItem('adminAccess') !== 'ok') window.location.replace('/');
     </div>
   </section>
 
-  <section class="section-head reveal" style="margin-top:24px;">
-    <div class="section-kicker"><i data-lucide="layout-dashboard"></i> Actions</div>
+  <section class="section-head reveal">
     <h2>Gérer le bot</h2>
     <p>Accédez rapidement aux pages importantes de l’administration.</p>
   </section>
 
   <section class="admin-grid">
     <a href="/users" class="admin-card reveal">
-      <div class="ic" style="background:rgba(59,130,246,.14);color:#60a5fa;border:1px solid rgba(59,130,246,.18)"><i data-lucide="users"></i></div>
+      <div class="ic"><i data-lucide="users"></i></div>
       <div>
         <h3>Utilisateurs connectés</h3>
         <p>Consulter les sessions actives, voir les préfixes et déconnecter un numéro.</p>
@@ -71,7 +67,7 @@ if(sessionStorage.getItem('adminAccess') !== 'ok') window.location.replace('/');
     </a>
 
     <a href="/visual" class="admin-card reveal">
-      <div class="ic" style="background:rgba(34,211,238,.12);color:#22d3ee;border:1px solid rgba(34,211,238,.18)"><i data-lucide="bar-chart-3"></i></div>
+      <div class="ic"><i data-lucide="bar-chart-3"></i></div>
       <div>
         <h3>Analyses & journal</h3>
         <p>Suivre l’état du service et consulter l’activité des commandes en direct.</p>
@@ -80,7 +76,7 @@ if(sessionStorage.getItem('adminAccess') !== 'ok') window.location.replace('/');
     </a>
 
     <a href="/pair" class="admin-card reveal">
-      <div class="ic" style="background:rgba(167,139,250,.12);color:#a78bfa;border:1px solid rgba(167,139,250,.18)"><i data-lucide="key-round"></i></div>
+      <div class="ic"><i data-lucide="key-round"></i></div>
       <div>
         <h3>Appairage par code</h3>
         <p>Connecter un nouveau numéro WhatsApp avec un code d’association.</p>
@@ -89,7 +85,7 @@ if(sessionStorage.getItem('adminAccess') !== 'ok') window.location.replace('/');
     </a>
 
     <a href="/qr" class="admin-card reveal">
-      <div class="ic" style="background:rgba(52,211,153,.12);color:#34d399;border:1px solid rgba(52,211,153,.18)"><i data-lucide="qr-code"></i></div>
+      <div class="ic"><i data-lucide="qr-code"></i></div>
       <div>
         <h3>Connexion QR</h3>
         <p>Afficher le QR code pour lier un appareil via le scan WhatsApp.</p>
@@ -104,11 +100,10 @@ if(sessionStorage.getItem('adminAccess') !== 'ok') window.location.replace('/');
   </div>
 
   <footer class="footer">
-    <i data-lucide="copyright"></i>
-    <span><b>MACHINE VB3</b> — Panneau d’administration · 2026</span>
+    <span><b>MACHINE VB3</b> — Panneau d’administration</span>
   </footer>
 
 </main>
-<script src="/assets/theme.js?v=5"></script>
+<script src="/assets/theme.js?v=7"></script>
 </body>
 </html>
