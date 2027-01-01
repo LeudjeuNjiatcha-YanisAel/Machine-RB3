@@ -94,60 +94,76 @@ async function transcribeAudio(buffer) {
 
 // Wisdom Gate s'appelle désormais WisGate (WISDOM_BASE_URL permet de changer d'adresse)
 const WISDOM_BASE_URL = process.env.WISDOM_BASE_URL || "https://api.wisgate.ai/v1";
-const wisdomKey = () => process.env.WISDOM_API_KEY || process.env.WISDOM;
+const WISDOM_BASE_URL_FALLBACK = "https://wisdom-gate.juheapi.com/v1";
+const wisdomKey = () => (process.env.WISDOM_API_KEY || process.env.WISDOM || '').trim();
+const wisdomBases = () => [WISDOM_BASE_URL, WISDOM_BASE_URL_FALLBACK].filter((v, i, a) => v && a.indexOf(v) === i);
 
 async function callDeepSeek(prompt) {
-    try {
-        const client = new OpenAI({
-            apiKey: wisdomKey(),
-            baseURL: WISDOM_BASE_URL
-        });
+    const apiKey = wisdomKey();
+    if (!apiKey) throw new Error("WISDOM_API_KEY manquante");
 
-        const completion = await client.chat.completions.create({
-            model: "deepseek-r1", // nom exact du modèle
-            messages: [
-                {
-                    role: "system",
-                    content: "You are a powerful AI assistant inside a WhatsApp bot."
-                },
-                {
-                    role: "user",
-                    content: prompt
-                }
-            ],
-            temperature: 0.7
-        });
+    const models = [
+        process.env.WISDOM_DEEPSEEK_MODEL,
+        "deepseek-r1",
+        "deepseek-v3"
+    ].filter(Boolean);
 
-        return completion.choices[0].message.content;
+    let lastErr;
+    for (const baseURL of wisdomBases()) {
+        const client = new OpenAI({ apiKey, baseURL });
+        for (const model of models) {
+            try {
+                const completion = await client.chat.completions.create({
+                    model,
+                    messages: [
+                        {
+                            role: "system",
+                            content: "You are a powerful AI assistant inside a WhatsApp bot."
+                        },
+                        {
+                            role: "user",
+                            content: prompt
+                        }
+                    ],
+                    temperature: 0.7
+                });
 
-    } catch (err) {
-        console.error("DeepSeek R1 Wisdom error:", err.message);
-        throw err;
+                const content = completion.choices?.[0]?.message?.content;
+                if (content) return content;
+            } catch (err) {
+                lastErr = err;
+                console.error(`DeepSeek WisGate error (${baseURL}, ${model}):`, err.message);
+            }
+        }
     }
+
+    throw lastErr || new Error("DeepSeek indisponible");
 }
 
 async function generateNanoBanana(prompt) {
-    try {
+    const apiKey = wisdomKey();
+    if (!apiKey) throw new Error("WISDOM_API_KEY manquante");
 
-        const client = new OpenAI({
-            apiKey: wisdomKey(),
-            baseURL: WISDOM_BASE_URL
-        });
+    let lastErr;
+    for (const baseURL of wisdomBases()) {
+        try {
+            const client = new OpenAI({ apiKey, baseURL });
+            const response = await client.images.generate({
+                model: "gemini-2.5-flash-image",
+                prompt: prompt,
+                size: "1024x1024"
+            });
 
-        const response = await client.images.generate({
-            model: "gemini-2.5-flash-image",
-            prompt: prompt,
-            size: "1024x1024"
-        });
-
-        const image_base64 = response.data[0].b64_json;
-
-        return Buffer.from(image_base64, "base64");
-
-    } catch (err) {
-        console.error("Nano Banana error:", err.message);
-        throw err;
+            const image_base64 = response.data?.[0]?.b64_json;
+            if (!image_base64) throw new Error("Réponse image vide");
+            return Buffer.from(image_base64, "base64");
+        } catch (err) {
+            lastErr = err;
+            console.error(`Nano Banana error (${baseURL}):`, err.message);
+        }
     }
+
+    throw lastErr || new Error("Impossible de générer l'image");
 }
 
 async function callCerebras(prompt) {
@@ -209,43 +225,44 @@ async function callOpenAI(prompt) {
 async function callGPT5Nano(prompt) {
     try {
 
-        const apiKey = process.env.WISDOM || process.env.WISDOM_API_KEY;
+        const apiKey = wisdomKey();
         if (!apiKey) throw new Error("WISDOM_API_KEY manquante");
-
-        const client = new OpenAI({
-            apiKey,
-            baseURL: WISDOM_BASE_URL
-        });
 
         const models = [
             process.env.WISDOM_NANO_MODEL,
+            "deepseek-v3",
+            "deepseek-r1",
             "gpt-5-nano",
             "gpt-4o-mini",
             "gpt-4.1-mini"
-        ].filter(Boolean);
+        ].filter((v, i, a) => a.indexOf(v) === i);
 
         let lastErr;
-        for (const model of models) {
-            try {
-                const completion = await client.chat.completions.create({
-                    model,
-                    messages: [
-                        {
-                            role: "system",
-                            content: "You are a powerful AI assistant inside a WhatsApp bot."
-                        },
-                        {
-                            role: "user",
-                            content: prompt
-                        }
-                    ],
-                    temperature: 0.7
-                });
+        for (const baseURL of wisdomBases()) {
+            const client = new OpenAI({ apiKey, baseURL });
+            for (const model of models) {
+                try {
+                    const completion = await client.chat.completions.create({
+                        model,
+                        messages: [
+                            {
+                                role: "system",
+                                content: "You are a powerful AI assistant inside a WhatsApp bot."
+                            },
+                            {
+                                role: "user",
+                                content: prompt
+                            }
+                        ],
+                        temperature: 0.7
+                    });
 
-                const content = completion.choices?.[0]?.message?.content;
-                if (content) return content;
-            } catch (err) {
-                lastErr = err;
+                    const content = completion.choices?.[0]?.message?.content;
+                    if (content) return content;
+                } catch (err) {
+                    lastErr = err;
+                    console.error(`Nano WisGate error (${baseURL}, ${model}):`, err.message);
+                }
             }
         }
 
